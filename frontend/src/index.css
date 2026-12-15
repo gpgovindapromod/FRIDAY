@@ -1,0 +1,49 @@
+:root {
+  --bg-primary: #07080d;
+  --bg-panel: rgba(15, 18, 28, 0.72);
+  --bg-card: rgba(22, 26, 40, 0.8);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --cyan: #22d3ee;
+  --indigo: #818cf8;
+  --cyan-glow: rgba(34, 211, 238, 0.25);
+  --border: rgba(148, 163, 184, 0.12);
+  --border-active: rgba(34, 211, 238, 0.45);
+  --sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  background:
+    radial-gradient(circle at 25% 35%, rgba(34, 211, 238, 0.08), transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(129, 140, 248, 0.08), transparent 45%),
+    var(--bg-primary);
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 4px;
+}
