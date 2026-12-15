@@ -3,6 +3,7 @@ FRIDAY Voice Assistant - Core Command Processor
 """
 
 from datetime import datetime
+from zoneinfo import ZoneInfo
 import os
 import random
 import re
@@ -19,6 +20,7 @@ try:
         get_random_fact,
         get_random_quote,
         get_advice,
+        get_news,
     )
     FEATURES_AVAILABLE = True
 except ImportError as e:
@@ -87,7 +89,7 @@ class FRIDAYAssistant:
         ]
         self.features = advanced_features if ENHANCED_AVAILABLE else None
 
-    def process_command(self, query):
+    def process_command(self, query, timezone=None):
         """Process a text/voice command and return a response string."""
         query = query.lower().strip()
 
@@ -182,6 +184,10 @@ class FRIDAYAssistant:
                 if FEATURES_AVAILABLE:
                     return get_advice()
 
+            if _has_word(query, ["news", "headlines", "headline"]):
+                if FEATURES_AVAILABLE:
+                    return get_news()
+
             if "roll dice" in query or "roll a dice" in query:
                 if self.features:
                     return self.features.roll_dice()
@@ -199,10 +205,12 @@ class FRIDAYAssistant:
 
             # TIME & DATE
             if re.search(r"\b(what'?s?|tell me|check|give me)?\s*(the\s+)?(current\s+)?time(\s+is\s+it|\s+now|\s+please)?\b", query) and "weather" not in query:
-                return f"⏰ The current time is {datetime.now().strftime('%I:%M %p')}"
+                now = datetime.now(ZoneInfo(timezone)) if timezone else datetime.now()
+                return f"⏰ The current time is {now.strftime('%I:%M %p')}"
 
             if re.search(r"\b(what'?s?|tell me|check)?\s*(the\s+)?(current\s+|today'?s?\s+)?date\b", query):
-                return f"📅 Today is {datetime.now().strftime('%A, %B %d, %Y')}"
+                now = datetime.now(ZoneInfo(timezone)) if timezone else datetime.now()
+                return f"📅 Today is {now.strftime('%A, %B %d, %Y')}"
 
             # MATH CALCULATION
             math_match = re.search(r"(?:calculate|compute|solve|what(?:'s| is))\s+([0-9+\-*/().xX\s]+)$", query)

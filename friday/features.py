@@ -187,6 +187,23 @@ def get_advice():
         return f"Could not fetch advice right now: {e}"
 
 
+def get_news():
+    """Fetch top news headlines from Hacker News Algolia API (free, no API key)."""
+    try:
+        res = _SESSION.get(
+            "https://hn.algolia.com/api/v1/search",
+            params={"tags": "front_page", "hitsPerPage": 5},
+            timeout=8,
+        ).json()
+        hits = res.get("hits", [])
+        if not hits:
+            return "No headlines available right now."
+        lines = [f"• {h.get('title')}" for h in hits if h.get("title")]
+        return "📰 Top Headlines:\n" + "\n".join(lines)
+    except Exception as e:
+        return f"Could not fetch news right now: {e}"
+
+
 def calculate_math_expression(expression):
     try:
         cleaned = expression.replace('x', '*').replace('X', '*').strip()

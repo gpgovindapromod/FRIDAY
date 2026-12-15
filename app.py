@@ -28,11 +28,12 @@ def process_command():
     try:
         data = request.get_json(silent=True) or {}
         command = str(data.get("command", "")).strip()
+        timezone = data.get("timezone")
 
         if not command:
             return jsonify({"success": False, "error": "No command provided"}), 400
 
-        response = assistant.process_command(command)
+        response = assistant.process_command(command, timezone=timezone)
 
         return jsonify({
             "success": True,

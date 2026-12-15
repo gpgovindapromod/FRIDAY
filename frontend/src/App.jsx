@@ -9,7 +9,7 @@ const VoiceWorkspace = lazy(() => import('./components/VoiceWorkspace'));
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const HISTORY_CARDS = [
-  { label: 'WEATHER', cmd: 'Weather in London', pct: 82 },
+  { label: 'WEATHER', cmd: 'What is the weather?', pct: 82 },
   { label: 'FACTS', cmd: 'Tell me a fact', pct: 64 },
   { label: 'QUOTES', cmd: 'Give me a quote', pct: 75 },
   { label: 'ADVICE', cmd: 'Give me advice', pct: 50 },
@@ -69,7 +69,10 @@ export default function App() {
       const res = await fetch(`${API_BASE}/api/process_command`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ command: cmd }),
+        body: JSON.stringify({
+          command: cmd,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
       });
       const data = await res.json();
       const reply = data.success ? data.response : data.error || 'Command failed.';

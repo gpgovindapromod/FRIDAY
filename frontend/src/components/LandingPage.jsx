@@ -43,18 +43,26 @@ export default function LandingPage({ capabilities, onLaunch }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.08 }}
           style={{
-            fontFamily: "'Instrument Serif', Georgia, serif",
-            fontSize: 'clamp(3rem, 7vw, 5.2rem)',
-            fontWeight: 400,
-            lineHeight: 1.04,
-            letterSpacing: '-0.02em',
-            maxWidth: '800px',
+            fontFamily: "var(--sans)",
+            fontSize: 'clamp(2.8rem, 6.5vw, 4.8rem)',
+            fontWeight: 700,
+            lineHeight: 1.06,
+            letterSpacing: '-0.03em',
+            maxWidth: '820px',
             margin: '0 auto 22px',
-            color: '#f4f1ea',
+            color: '#f8fafc',
           }}
         >
-          Think, speak, and automate{' '}
-          <span style={{ color: '#d97757', fontStyle: 'italic' }}>effortlessly.</span>
+          Your voice,{' '}
+          <span
+            style={{
+              background: 'linear-gradient(90deg, #22d3ee 0%, #818cf8 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+            }}
+          >
+            your command center.
+          </span>
         </motion.h1>
 
         <motion.p
@@ -102,7 +110,7 @@ export default function LandingPage({ capabilities, onLaunch }) {
             type="text"
             value={heroPrompt}
             onChange={(e) => setHeroPrompt(e.target.value)}
-            placeholder='Ask FRIDAY anything—e.g. "Weather in London" or "Tell me a fact"...'
+            placeholder='Ask FRIDAY anything—e.g. "What is the weather?" or "Tell me a fact"...'
             style={{
               flex: 1,
               background: 'transparent',
