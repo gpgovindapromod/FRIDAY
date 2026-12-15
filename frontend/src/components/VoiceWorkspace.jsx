@@ -30,6 +30,7 @@ export default function VoiceWorkspace({
   return (
     <motion.main
       key="dashboard"
+      className="workspace-grid"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
@@ -41,26 +42,22 @@ export default function VoiceWorkspace({
         width: '100%',
         maxWidth: '1280px',
         margin: '0 auto',
-        display: 'grid',
-        gridTemplateColumns: 'minmax(320px, 1.05fr) minmax(360px, 1fr)',
-        gap: '24px',
-        alignItems: 'stretch',
         paddingBottom: '16px',
       }}
     >
       {/* Left Stage: Acoustic Voice Core + Command Bar */}
       <section
+        className="workspace-panel"
         style={{
           background: 'rgba(18, 19, 36, 0.72)',
           border: '1px solid rgba(255, 255, 255, 0.08)',
           borderRadius: '24px',
-          padding: '28px',
+          padding: '24px',
           backdropFilter: 'blur(18px)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'space-between',
-          minHeight: '580px',
         }}
       >
         <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -194,6 +191,7 @@ export default function VoiceWorkspace({
 
       {/* Right Stage: Spacious Response Stream */}
       <section
+        className="workspace-panel"
         style={{
           background: 'rgba(18, 19, 36, 0.72)',
           border: '1px solid rgba(255, 255, 255, 0.08)',
@@ -202,7 +200,6 @@ export default function VoiceWorkspace({
           backdropFilter: 'blur(18px)',
           display: 'flex',
           flexDirection: 'column',
-          maxHeight: '620px',
         }}
       >
         <div
