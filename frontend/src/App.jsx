@@ -27,6 +27,15 @@ export default function App() {
   const [transcript, setTranscript] = useState('Tap the microphone or pick a command');
   const [voiceOutput, setVoiceOutput] = useState(true);
   const [backendOnline, setBackendOnline] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsDesktop(window.innerWidth >= 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   const [activeResult, setActiveResult] = useState({
     title: 'FRIDAY Ready',
     category: 'Acoustic AI',
@@ -166,32 +175,34 @@ export default function App() {
         fontFamily: "'Inter', sans-serif",
       }}
     >
-      {/* Subtle Lightfall WebGL2 Background */}
-      <div
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 0,
-          pointerEvents: 'none',
-        }}
-      >
-        <Lightfall
-          colors={['#22d3ee', '#d97757', '#ffffff']}
-          backgroundColor="#121324"
-          speed={0.25}
-          streakCount={2}
-          streakWidth={0.7}
-          twinkle={0.3}
-          backgroundGlow={0.08}
-          headGlow={0.5}
-          bloom={0.3}
-          opacity={0.22}
-          fade={0.5}
-          mouseInteraction
-          holdToWarp={false}
-          intro
-        />
-      </div>
+      {/* Subtle Lightfall WebGL2 Background (desktop only for mobile clarity) */}
+      {isDesktop && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 0,
+            pointerEvents: 'none',
+          }}
+        >
+          <Lightfall
+            colors={['#22d3ee', '#d97757', '#ffffff']}
+            backgroundColor="#121324"
+            speed={0.25}
+            streakCount={2}
+            streakWidth={0.7}
+            twinkle={0.3}
+            backgroundGlow={0.08}
+            headGlow={0.5}
+            bloom={0.3}
+            opacity={0.22}
+            fade={0.5}
+            mouseInteraction
+            holdToWarp={false}
+            intro
+          />
+        </div>
+      )}
 
       {/* Top Header */}
       <header
