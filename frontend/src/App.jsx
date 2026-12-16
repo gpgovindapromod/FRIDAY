@@ -162,7 +162,7 @@ export default function App() {
         color: '#f1f5f9',
         display: 'flex',
         flexDirection: 'column',
-        padding: '20px 32px',
+        padding: 'clamp(12px, 3vw, 24px) clamp(12px, 4vw, 32px)',
         fontFamily: "'Inter', sans-serif",
       }}
     >
@@ -185,8 +185,8 @@ export default function App() {
           backgroundGlow={0.08}
           headGlow={0.5}
           bloom={0.3}
-          opacity={0.35}
-          fade={0.35}
+          opacity={0.22}
+          fade={0.5}
           mouseInteraction
           holdToWarp={false}
           intro
@@ -276,7 +276,7 @@ export default function App() {
             <button
               onClick={() => launchWithPrompt('')}
               style={{
-                padding: '9px 18px',
+                padding: '8px 14px',
                 borderRadius: '999px',
                 border: 'none',
                 background: '#f4f1ea',
@@ -286,10 +286,12 @@ export default function App() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
-                fontSize: '0.85rem',
+                fontSize: '0.82rem',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
               }}
             >
-              Open Voice Dashboard <ArrowRight size={15} />
+              Voice Cockpit <ArrowRight size={14} />
             </button>
           )}
         </div>

@@ -110,9 +110,10 @@ export default function LandingPage({ capabilities, onLaunch }) {
             type="text"
             value={heroPrompt}
             onChange={(e) => setHeroPrompt(e.target.value)}
-            placeholder='Ask FRIDAY anything—e.g. "What is the weather?" or "Tell me a fact"...'
+            placeholder='Ask FRIDAY anything—e.g. "What is the weather?"'
             style={{
               flex: 1,
+              minWidth: 0,
               background: 'transparent',
               border: 'none',
               outline: 'none',
@@ -124,7 +125,7 @@ export default function LandingPage({ capabilities, onLaunch }) {
           <button
             type="submit"
             style={{
-              padding: '9px 18px',
+              padding: '9px 16px',
               borderRadius: '12px',
               border: 'none',
               background: '#f4f1ea',
@@ -134,7 +135,9 @@ export default function LandingPage({ capabilities, onLaunch }) {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              fontSize: '0.86rem',
+              fontSize: '0.84rem',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
             }}
           >
             Ask FRIDAY <ArrowRight size={15} />

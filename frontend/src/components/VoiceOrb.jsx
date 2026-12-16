@@ -12,8 +12,8 @@ export default function VoiceOrb({ state, onClick }) {
       onClick={onClick}
       style={{
         position: 'relative',
-        width: '320px',
-        height: '280px',
+        width: 'min(320px, 100%)',
+        height: '260px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
