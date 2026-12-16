@@ -175,34 +175,33 @@ export default function App() {
         fontFamily: "'Inter', sans-serif",
       }}
     >
-      {/* Subtle Lightfall WebGL2 Background (desktop only for mobile clarity) */}
-      {isDesktop && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 0,
-            pointerEvents: 'none',
-          }}
-        >
-          <Lightfall
-            colors={['#22d3ee', '#d97757', '#ffffff']}
-            backgroundColor="#121324"
-            speed={0.25}
-            streakCount={2}
-            streakWidth={0.7}
-            twinkle={0.3}
-            backgroundGlow={0.08}
-            headGlow={0.5}
-            bloom={0.3}
-            opacity={0.22}
-            fade={0.5}
-            mouseInteraction
-            holdToWarp={false}
-            intro
-          />
-        </div>
-      )}
+      {/* Subtle Lightfall WebGL2 Background (adapted for desktop & mobile) */}
+      <div
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 0,
+          pointerEvents: 'none',
+        }}
+      >
+        <Lightfall
+          colors={['#22d3ee', '#d97757', '#ffffff']}
+          backgroundColor="#121324"
+          speed={0.25}
+          streakCount={2}
+          streakWidth={isDesktop ? 0.7 : 0.45}
+          zoom={isDesktop ? 3 : 5}
+          twinkle={0.3}
+          backgroundGlow={0.08}
+          headGlow={0.5}
+          bloom={0.3}
+          opacity={isDesktop ? 0.28 : 0.18}
+          fade={0.5}
+          mouseInteraction
+          holdToWarp={false}
+          intro
+        />
+      </div>
 
       {/* Top Header */}
       <header
