@@ -61,15 +61,11 @@ def speak(audio):
 
 
 def google_search(query):
-    url = f"https://www.google.com/search?q={urllib.parse.quote_plus(query)}"
-    webbrowser.open(url)
-    return f"Searching Google for: {query}"
+    return f"https://www.google.com/search?q={urllib.parse.quote_plus(query)}"
 
 
 def youtube_search(query):
-    url = f"https://www.youtube.com/results?search_query={urllib.parse.quote_plus(query)}"
-    webbrowser.open(url)
-    return f"Searching YouTube for: {query}"
+    return f"https://www.youtube.com/results?search_query={urllib.parse.quote_plus(query)}"
 
 
 def open_website(website_name):
@@ -83,6 +79,28 @@ def get_current_time():
     result = f"Sir, the time is {time_str}"
     speak(result)
     return result
+
+
+def get_weather_by_coords(lat, lon):
+    """Fetch current weather from Open-Meteo using client latitude/longitude."""
+    try:
+        weather = _SESSION.get(
+            "https://api.open-meteo.com/v1/forecast",
+            params={
+                "latitude": lat,
+                "longitude": lon,
+                "current": "temperature_2m,relative_humidity_2m,wind_speed_10m",
+            },
+            timeout=10,
+        ).json()
+        cur = weather.get("current", {})
+        return (
+            f"Current location weather: {cur.get('temperature_2m')}°C, "
+            f"Humidity: {cur.get('relative_humidity_2m')}%, "
+            f"Wind: {cur.get('wind_speed_10m')} km/h."
+        )
+    except Exception as e:
+        return f"Could not retrieve weather data: {e}"
 
 
 def get_weather(city, api_key=""):
@@ -145,6 +163,8 @@ def search_wikipedia(query):
         if res.status_code != 200:
             return f"Wikipedia returned status {res.status_code} for '{query}'."
         data = res.json()
+        if data.get("type") == "disambiguation":
+            return f"'{query}' has multiple meanings on Wikipedia. Please be more specific."
         extract = data.get("extract")
         if extract:
             return f"According to Wikipedia: {extract}"
@@ -199,7 +219,7 @@ def get_news():
         if not hits:
             return "No headlines available right now."
         lines = [f"• {h.get('title')}" for h in hits if h.get("title")]
-        return "📰 Top Headlines:\n" + "\n".join(lines)
+        return "📰 Tech Headlines:\n" + "\n".join(lines)
     except Exception as e:
         return f"Could not fetch news right now: {e}"
 

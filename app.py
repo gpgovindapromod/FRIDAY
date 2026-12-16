@@ -8,6 +8,9 @@ import traceback
 
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from friday.assistant import (
     AUTOMATIONS_AVAILABLE,
@@ -17,7 +20,14 @@ from friday.assistant import (
 )
 
 app = Flask(__name__)
-CORS(app)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
+CORS(app, origins=["https://friday-eight-sigma.vercel.app", "http://localhost:5173"])
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    default_limits=["20/minute"],
+    storage_uri="memory://",
+)
 
 assistant = FRIDAYAssistant()
 
@@ -27,17 +37,21 @@ def process_command():
     """Process a voice/text command."""
     try:
         data = request.get_json(silent=True) or {}
-        command = str(data.get("command", "")).strip()
+        command = str(data.get("command", "")).strip()[:300]
         timezone = data.get("timezone")
+        coords = data.get("coords")
 
         if not command:
             return jsonify({"success": False, "error": "No command provided"}), 400
 
-        response = assistant.process_command(command, timezone=timezone)
+        result = assistant.process_command(command, timezone=timezone, coords=coords)
+        if isinstance(result, str):
+            result = {"reply": result}
 
         return jsonify({
             "success": True,
-            "response": response,
+            "response": result["reply"],
+            "action": result.get("action"),
             "timestamp": datetime.now().isoformat(),
         })
     except Exception as e:

@@ -8,13 +8,13 @@ import os
 import random
 import re
 import traceback
-import geocoder
 
 try:
     from friday.features import (
         google_search,
         youtube_search,
         get_weather,
+        get_weather_by_coords,
         search_wikipedia,
         calculate_math_expression,
         get_random_fact,
@@ -48,23 +48,7 @@ except ImportError as e:
     advanced_features = None
 
 OPENWEATHER_API_KEY = os.environ.get("OPENWEATHER_API_KEY", "")
-
-_cached_city = None
-
-
-def get_city_from_ip():
-    """Auto-detect city from system IP (cached after first call)."""
-    global _cached_city
-    if _cached_city:
-        return _cached_city
-    try:
-        g = geocoder.ip("me")
-        if g.ok and g.city:
-            _cached_city = g.city
-            return _cached_city
-        return None
-    except Exception:
-        return None
+ALLOW_LOCAL = os.environ.get("FRIDAY_LOCAL_MODE") == "1"
 
 
 def _has_word(text, words):
@@ -89,16 +73,20 @@ class FRIDAYAssistant:
         ]
         self.features = advanced_features if ENHANCED_AVAILABLE else None
 
-    def process_command(self, query, timezone=None):
-        """Process a text/voice command and return a response string."""
-        query = query.lower().strip()
+    def process_command(self, query, timezone=None, coords=None):
+        """Process a text/voice command and return a response string or action dict."""
+        raw = query.strip()
+        query = raw.lower()
 
         if not query:
             return "I didn't catch that. Could you please repeat?"
 
+        if not FEATURES_AVAILABLE and _has_word(query, ["fact", "quote", "advice", "news", "weather", "wikipedia"]):
+            return "That feature is currently unavailable."
+
         try:
-            # GREETINGS (word-boundary matched so 'which' doesn't match 'hi')
-            if _has_word(query, ["hi", "hello", "hey"]):
+            # GREETINGS (pure greetings only so "hey what's the weather" isn't swallowed)
+            if re.fullmatch(r"(hi|hello|hey)[\s,!.]*(friday)?[\s,!.]*", query):
                 return random.choice([
                     "Hello! How can I assist you today?",
                     "Hi there! What can I do for you?",
@@ -204,13 +192,31 @@ class FRIDAYAssistant:
                 return f"🎰 Random number: {random.randint(1, 100)}"
 
             # TIME & DATE
-            if re.search(r"\b(what'?s?|tell me|check|give me)?\s*(the\s+)?(current\s+)?time(\s+is\s+it|\s+now|\s+please)?\b", query) and "weather" not in query:
-                now = datetime.now(ZoneInfo(timezone)) if timezone else datetime.now()
+            if re.search(r"\b(what time|current time|time now|the time|time is it)\b", query) and not _has_word(query, ["remind", "reminder", "weather"]):
+                try:
+                    now = datetime.now(ZoneInfo(timezone)) if timezone else datetime.now()
+                except Exception:
+                    now = datetime.now()
                 return f"⏰ The current time is {now.strftime('%I:%M %p')}"
 
-            if re.search(r"\b(what'?s?|tell me|check)?\s*(the\s+)?(current\s+|today'?s?\s+)?date\b", query):
-                now = datetime.now(ZoneInfo(timezone)) if timezone else datetime.now()
+            if re.search(r"\b(today'?s date|current date|the date|what day)\b", query):
+                try:
+                    now = datetime.now(ZoneInfo(timezone)) if timezone else datetime.now()
+                except Exception:
+                    now = datetime.now()
                 return f"📅 Today is {now.strftime('%A, %B %d, %Y')}"
+
+            # REMINDERS (client-side timer action)
+            if _has_word(query, ["remind", "reminder"]):
+                m = re.search(r"remind me (?:to )?(.+?)\s+(?:in|after)\s+(\d+)\s*(second|minute|hour)s?", raw, re.I)
+                if not m:
+                    return "Say: remind me to <task> in <N> minutes."
+                task, n, unit = m.group(1), int(m.group(2)), m.group(3).lower()
+                seconds = n * {"second": 1, "minute": 60, "hour": 3600}[unit]
+                return {
+                    "reply": f"Got it! I'll remind you to {task} in {n} {unit}(s).",
+                    "action": {"type": "reminder", "task": task, "seconds": seconds},
+                }
 
             # MATH CALCULATION
             math_match = re.search(r"(?:calculate|compute|solve|what(?:'s| is))\s+([0-9+\-*/().xX\s]+)$", query)
@@ -220,44 +226,59 @@ class FRIDAYAssistant:
 
             # ENHANCED FEATURES
             if ENHANCED_AVAILABLE and self.features:
-                if "stock" in query:
-                    stock_match = re.search(r"stock\s+(?:price|info|value)?\s*(?:of|for)?\s*(.+)", query)
-                    if stock_match and stock_match.group(1).strip():
-                        return self.features.get_stock_price(stock_match.group(1).strip())
+                if _has_word(query, ["stock", "stocks"]):
+                    m = re.search(r"\bstock(?:\s+(?:price|info|value))?(?:\s+(?:of|for))?\s+(?!(?:price|info|value)\b)(\w[\w.\-]*)$", query)
+                    if m:
+                        return self.features.get_stock_price(m.group(1).strip())
                     return "Which stock would you like to check?"
 
-                if "crypto" in query or "cryptocurrency" in query:
-                    crypto_match = re.search(r"(?:crypto|cryptocurrency)\s+(?:price|value)?\s*(?:of|for)?\s*(.+)", query)
-                    if crypto_match and crypto_match.group(1).strip():
-                        return self.features.get_crypto_price(crypto_match.group(1).strip())
+                if _has_word(query, ["crypto", "cryptocurrency"]):
+                    m = re.search(r"\b(?:crypto|cryptocurrency)(?:\s+(?:price|value))?(?:\s+(?:of|for))?\s+(?!(?:price|value)\b)(\w[\w.\-]*)$", query)
+                    if m:
+                        return self.features.get_crypto_price(m.group(1).strip())
                     return "Which cryptocurrency would you like to check?"
 
-                if any(phrase in query for phrase in ["system info", "system information"]):
+                if ALLOW_LOCAL and any(phrase in query for phrase in ["system info", "system information"]):
                     return self.features.get_system_info()
 
-                if "take screenshot" in query or "screenshot" in query:
+                if ALLOW_LOCAL and ("take screenshot" in query or "screenshot" in query):
                     return self.features.take_screenshot()
 
                 if any(phrase in query for phrase in ["save note", "create note", "take a note", "add note"]):
-                    note_match = re.search(r"(?:save|create|take a|add)\s+note\s+(.+)", query)
+                    note_match = re.search(r"(?:save|create|take a|add)\s+note\s+(.+)", raw, re.I)
                     if note_match:
                         content = note_match.group(1).strip()
                         words = content.split()
                         title = " ".join(words[:3]) if len(words) >= 3 else content
-                        return self.features.save_note(title, content)
+                        return {
+                            "reply": f"✅ Note '{title}' saved.",
+                            "action": {"type": "save_note", "title": title, "content": content},
+                        }
                     return "What would you like to save in your note?"
 
                 if any(phrase in query for phrase in ["show notes", "get notes", "my notes"]):
-                    return self.features.get_notes()
+                    return {"reply": "📝 Fetching your notes...", "action": {"type": "list_notes"}}
+
+                task_done_match = re.search(r"\b(?:done with|complete|finish|delete|remove)\s+task\s+(\d+)", query)
+                if task_done_match:
+                    verb = "delete" if task_done_match.group(0).startswith(("delete", "remove")) else "complete"
+                    return {
+                        "reply": f"✅ Task {task_done_match.group(1)} {verb}d.",
+                        "action": {"type": f"{verb}_task", "index": int(task_done_match.group(1))},
+                    }
 
                 if "add task" in query or "add a task" in query:
-                    task_match = re.search(r"add\s+(?:a\s+)?task\s+(.+)", query)
+                    task_match = re.search(r"add\s+(?:a\s+)?task\s+(.+)", raw, re.I)
                     if task_match:
-                        return self.features.add_task(task_match.group(1).strip())
+                        task = task_match.group(1).strip()
+                        return {
+                            "reply": f"✅ Task '{task}' added.",
+                            "action": {"type": "add_task", "task": task},
+                        }
                     return "What task would you like to add?"
 
                 if any(phrase in query for phrase in ["show tasks", "my tasks", "get tasks"]):
-                    return self.features.get_tasks()
+                    return {"reply": "✅ Fetching your tasks...", "action": {"type": "list_tasks"}}
 
                 if "reminder" in query or "remind me" in query:
                     if AUTOMATIONS_AVAILABLE:
@@ -286,8 +307,11 @@ class FRIDAYAssistant:
                 if FEATURES_AVAILABLE:
                     search_query = re.sub(r"\b(search|youtube|for|on|friday)\b", "", query).strip()
                     if search_query:
-                        youtube_search(search_query)
-                        return f"▶️ Searching YouTube for: {search_query}"
+                        url = youtube_search(search_query)
+                        return {
+                            "reply": f"▶️ Searching YouTube for: {search_query}",
+                            "action": {"type": "open_url", "url": url},
+                        }
                     return "What would you like me to search on YouTube?"
                 return "YouTube search feature not available."
 
@@ -297,37 +321,50 @@ class FRIDAYAssistant:
                     search_query = query
                     for term in ["google search", "search google", "friday"]:
                         search_query = search_query.replace(term, "").strip()
-                    google_search(search_query)
-                    return f"🔍 Searching Google for: {search_query}"
+                    url = google_search(search_query)
+                    return {
+                        "reply": f"🔍 Searching Google for: {search_query}",
+                        "action": {"type": "open_url", "url": url},
+                    }
                 return "Google search feature not available."
 
             # WEATHER
-            if "weather" in query:
+            if _has_word(query, ["weather"]):
                 if FEATURES_AVAILABLE:
-                    city_match = re.search(r"(?:weather\s+(?:in|at|for)\s+)(.+?)(?:\?|$)", query)
+                    city_match = re.search(r"\bweather\b.*?\b(?:in|at|for)\s+(.+?)\s*[?.!]*$", query)
                     if city_match:
                         city = city_match.group(1).strip()
-                    else:
-                        city = get_city_from_ip()
-                        if not city:
-                            return "Could not detect your location. Try: 'weather in London'"
-                    try:
-                        result = get_weather(city, OPENWEATHER_API_KEY)
-                        return f"📍 Showing weather for {city}:\n{result}"
-                    except Exception:
-                        return f"Sorry, couldn't get weather for {city}."
+                        try:
+                            result = get_weather(city, OPENWEATHER_API_KEY)
+                            return f"📍 Showing weather for {city}:\n{result}"
+                        except Exception:
+                            return f"Sorry, couldn't get weather for {city}."
+                    if isinstance(coords, dict) and "lat" in coords and "lon" in coords:
+                        return f"📍 {get_weather_by_coords(coords['lat'], coords['lon'])}"
+                    return "Tell me a city, e.g. 'weather in London', or allow location access."
                 return "Weather feature not available."
 
+            # DEFINE WORD (before Wikipedia so "what is the meaning of X" reaches it)
+            define_match = re.search(r"(?:define|(?:meaning|definition) of)\s+([a-z'-]+)", query)
+            if define_match:
+                if AUTOMATIONS_AVAILABLE:
+                    word = define_match.group(1)
+                    defs = get_word_definition(word)
+                    if "error" in defs:
+                        return f"Sorry, couldn't find definition for '{word}'"
+                    return f"📖 Definition of '{word}':\n\n" + "\n".join(
+                        f"{pos}: {'; '.join(d[:2])}" for pos, d in defs.items()
+                    )
+                return "Dictionary feature not available."
+
             # WIKIPEDIA
-            if any(phrase in query for phrase in ["wikipedia", "what is", "who is", "tell me about"]):
+            wiki_match = re.match(
+                r"^(?:friday\s+)?(?:wikipedia|what is|what's|who is|who's|tell me about)\s+(?:an?\s+|the\s+)?(.+)",
+                query,
+            )
+            if wiki_match:
                 if FEATURES_AVAILABLE:
-                    search_terms = [
-                        "wikipedia", "what is", "who is", "tell me about",
-                        "friday", "can you open", "can you search", "open", "search",
-                    ]
-                    search_query = query
-                    for term in search_terms:
-                        search_query = search_query.replace(term, "").strip()
+                    search_query = wiki_match.group(1).strip(" ?!.")
                     if search_query:
                         try:
                             return search_wikipedia(search_query)
@@ -335,26 +372,6 @@ class FRIDAYAssistant:
                             return f"Sorry, couldn't find information about {search_query}"
                     return "What would you like to know about?"
                 return "Wikipedia search not available."
-
-            # DEFINE WORD
-            if "define" in query or "meaning" in query:
-                if AUTOMATIONS_AVAILABLE:
-                    word = query
-                    for w in ["define", "meaning", "friday", "what", "is"]:
-                        word = word.replace(w, "").strip()
-                    if word:
-                        try:
-                            definitions = get_word_definition(word)
-                            if "error" in str(definitions).lower():
-                                return f"Sorry, couldn't find definition for '{word}'"
-                            result = f"📖 Definition of '{word}':\n\n"
-                            if isinstance(definitions, dict):
-                                for pos, meanings in definitions.items():
-                                    result += f"{pos}: {', '.join(meanings[:2])}\n"
-                            return result
-                        except Exception:
-                            return f"Sorry, couldn't find definition for '{word}'"
-                    return "Which word would you like me to define?"
                 return "Dictionary feature not available."
 
             # GOODBYE

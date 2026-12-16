@@ -27,6 +27,7 @@ export default function App() {
   const [transcript, setTranscript] = useState('Tap the microphone or pick a command');
   const [voiceOutput, setVoiceOutput] = useState(true);
   const [backendOnline, setBackendOnline] = useState(false);
+  const [coords, setCoords] = useState(null);
   const [isDesktop, setIsDesktop] = useState(
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
   );
@@ -50,6 +51,13 @@ export default function App() {
       .then((r) => r.json())
       .then((d) => setBackendOnline(d.status === 'healthy'))
       .catch(() => setBackendOnline(false));
+
+    if ('geolocation' in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => setCoords({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+        () => { }
+      );
+    }
   }, []);
 
   const speak = (text) => {
@@ -81,10 +89,77 @@ export default function App() {
         body: JSON.stringify({
           command: cmd,
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          coords,
         }),
       });
+      if (res.status === 429) {
+        const rateMsg = 'Too many requests. Please wait a minute and try again.';
+        setActiveResult({ title: cmd, category: 'Rate Limit', response: rateMsg });
+        setMessages((prev) => [
+          {
+            id: Date.now(),
+            cmd,
+            reply: rateMsg,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          },
+          ...prev.slice(0, 7),
+        ]);
+        setOrbState('idle');
+        return;
+      }
+
       const data = await res.json();
-      const reply = data.success ? data.response : data.error || 'Command failed.';
+      let reply = data.success ? data.response : data.error || 'Command failed.';
+
+      const readStore = (key) => {
+        try {
+          return JSON.parse(localStorage.getItem(key) || '[]');
+        } catch {
+          return [];
+        }
+      };
+      const writeStore = (key, items) => {
+        try {
+          localStorage.setItem(key, JSON.stringify(items.slice(0, 200)));
+        } catch {
+          // Ignore quota/private-mode errors
+        }
+      };
+
+      if (data.action?.type === 'open_url' && data.action.url) {
+        window.open(data.action.url, '_blank', 'noopener,noreferrer');
+      } else if (data.action?.type === 'reminder' && data.action.seconds > 0) {
+        setTimeout(() => {
+          alert(`⏰ Reminder: ${data.action.task}`);
+        }, data.action.seconds * 1000);
+      } else if (data.action?.type === 'save_note') {
+        const notes = readStore('friday_notes');
+        notes.unshift({ title: data.action.title, content: data.action.content, at: Date.now() });
+        writeStore('friday_notes', notes);
+      } else if (data.action?.type === 'list_notes') {
+        const notes = readStore('friday_notes');
+        reply = notes.length
+          ? '📝 Your Notes:\n' + notes.map((n, i) => `${i + 1}. ${n.content}`).join('\n')
+          : 'You have no saved notes yet.';
+      } else if (data.action?.type === 'add_task') {
+        const tasks = readStore('friday_tasks');
+        tasks.unshift({ task: data.action.task, done: false, at: Date.now() });
+        writeStore('friday_tasks', tasks);
+      } else if (data.action?.type === 'list_tasks') {
+        const tasks = readStore('friday_tasks');
+        reply = tasks.length
+          ? '✅ Your Tasks:\n' + tasks.map((t, i) => `${i + 1}. ${t.task}`).join('\n')
+          : 'You have no tasks yet.';
+      } else if (data.action?.type === 'complete_task' || data.action?.type === 'delete_task') {
+        const tasks = readStore('friday_tasks');
+        const idx = data.action.index - 1;
+        if (idx >= 0 && idx < tasks.length) {
+          tasks.splice(idx, 1);
+          writeStore('friday_tasks', tasks);
+        } else {
+          reply = `No task ${data.action.index}.`;
+        }
+      }
 
       setActiveResult({ title: cmd, category: categoryLabel, response: reply });
       setMessages((prev) => [
@@ -179,7 +254,10 @@ export default function App() {
       <div
         style={{
           position: 'fixed',
-          inset: 0,
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100dvh',
           zIndex: 0,
           pointerEvents: 'none',
         }}
@@ -187,17 +265,17 @@ export default function App() {
         <Lightfall
           colors={['#22d3ee', '#d97757', '#ffffff']}
           backgroundColor="#121324"
-          speed={0.25}
-          streakCount={2}
-          streakWidth={isDesktop ? 0.7 : 0.45}
-          zoom={isDesktop ? 3 : 5}
-          twinkle={0.3}
-          backgroundGlow={0.08}
-          headGlow={0.5}
-          bloom={0.3}
-          opacity={isDesktop ? 0.28 : 0.18}
-          fade={0.5}
-          mouseInteraction
+          speed={0.3}
+          streakCount={3}
+          streakWidth={isDesktop ? 0.75 : 0.65}
+          zoom={isDesktop ? 3 : 2.2}
+          twinkle={0.35}
+          backgroundGlow={0.12}
+          headGlow={0.6}
+          bloom={0.35}
+          opacity={0.45}
+          fade={0.25}
+          mouseInteraction={isDesktop}
           holdToWarp={false}
           intro
         />

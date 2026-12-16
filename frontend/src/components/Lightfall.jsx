@@ -15,6 +15,7 @@ void main() {
 
 const STREAKS = `#version 300 es
 precision highp float;
+precision highp int;
 uniform vec2 uView;
 uniform float uZoom;
 uniform float uPhase;
@@ -160,6 +161,7 @@ void main() {
 
 const DOWNSAMPLE = `#version 300 es
 precision highp float;
+precision highp int;
 uniform sampler2D uSource;
 uniform vec2 uTarget;
 uniform vec2 uTexel;
@@ -177,6 +179,7 @@ void main() {
 
 const BLUR = `#version 300 es
 precision highp float;
+precision highp int;
 uniform sampler2D uSource;
 uniform vec2 uTarget;
 uniform vec2 uStep;
@@ -193,6 +196,7 @@ void main() {
 
 const COMPOSITE = `#version 300 es
 precision highp float;
+precision highp int;
 uniform sampler2D uScene;
 uniform sampler2D uBloom0;
 uniform sampler2D uBloom1;
@@ -274,6 +278,7 @@ const compile = (gl, type, source) => {
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
   if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
+  console.error('Lightfall shader error:', gl.getShaderInfoLog(shader));
   gl.deleteShader(shader);
   return null;
 };
@@ -290,6 +295,7 @@ const link = (gl, fragmentSource) => {
   gl.deleteShader(vertex);
   gl.deleteShader(fragment);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.error('Lightfall link error:', gl.getProgramInfoLog(program));
     gl.deleteProgram(program);
     return null;
   }

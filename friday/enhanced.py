@@ -4,8 +4,12 @@ Clean version with proper error handling
 """
 
 import random
+import secrets
+import time
 import os
 import sqlite3
+from contextlib import closing
+from pathlib import Path
 import hashlib
 import requests
 import json
@@ -68,7 +72,7 @@ class AdvancedFeatures:
     """Enhanced features for FRIDAY assistant"""
     
     def __init__(self):
-        self.db_path = "friday_data.db"
+        self.db_path = str(Path(__file__).with_name("friday_data.db"))
         self.init_database()
     
     def init_database(self):
@@ -120,10 +124,12 @@ class AdvancedFeatures:
     def get_movie_info(self, movie_name):
         """Get movie information from OMDB API"""
         try:
-            # Using a demo API key - replace with your own
-            api_key = "trilogy"  # This is a demo key, get your own from omdbapi.com
-            url = f"http://www.omdbapi.com/?t={movie_name}&apikey={api_key}"
-            response = requests.get(url, timeout=10)
+            api_key = os.environ.get("OMDB_API_KEY", "trilogy")
+            response = requests.get(
+                "https://www.omdbapi.com/",
+                params={"t": movie_name, "apikey": api_key},
+                timeout=10,
+            )
             data = response.json()
             
             if data.get('Response') == 'True':
@@ -303,20 +309,24 @@ class AdvancedFeatures:
             return "Process monitoring not available. Install: pip install psutil"
         
         try:
-            processes = []
-            for proc in psutil.process_iter(['pid', 'name', 'cpu_percent']):
+            procs = list(psutil.process_iter(['pid', 'name']))
+            for p in procs:
                 try:
-                    processes.append(proc.info)
+                    p.cpu_percent(None)
                 except (psutil.NoSuchProcess, psutil.AccessDenied):
                     pass
-            
-            # Sort by CPU usage
-            processes.sort(key=lambda x: x.get('cpu_percent', 0) or 0, reverse=True)
-            
+            time.sleep(0.5)
+            rows = []
+            for p in procs:
+                try:
+                    rows.append((p.cpu_percent(None), p.pid, p.info['name']))
+                except (psutil.NoSuchProcess, psutil.AccessDenied):
+                    pass
+            rows.sort(reverse=True)
+
             result = "🔄 Top 10 processes by CPU usage:\n\n"
-            for i, proc in enumerate(processes[:10], 1):
-                result += f"{i}. {proc['name']} - PID: {proc['pid']} - CPU: {proc.get('cpu_percent', 0)}%\n"
-            
+            for i, (cpu, pid, name) in enumerate(rows[:10], 1):
+                result += f"{i}. {name} - PID: {pid} - CPU: {cpu}%\n"
             return result
         except Exception as e:
             return f"Error getting processes: {str(e)}"
@@ -326,11 +336,8 @@ class AdvancedFeatures:
     def save_note(self, title, content):
         """Save a note to database"""
         try:
-            conn = sqlite3.connect(self.db_path)
-            cursor = conn.cursor()
-            cursor.execute("INSERT INTO notes (title, content) VALUES (?, ?)", (title, content))
-            conn.commit()
-            conn.close()
+            with closing(sqlite3.connect(self.db_path)) as conn, conn:
+                conn.execute("INSERT INTO notes (title, content) VALUES (?, ?)", (title, content))
             return f"✅ Note '{title}' saved successfully"
         except Exception as e:
             return f"Error saving note: {str(e)}"
@@ -435,8 +442,9 @@ class AdvancedFeatures:
         """Generate secure password"""
         try:
             import string
+            length = max(8, min(int(length), 64))
             characters = string.ascii_letters + string.digits + "!@#$%^&*"
-            password = ''.join(random.choice(characters) for _ in range(length))
+            password = ''.join(secrets.choice(characters) for _ in range(length))
             return f"🔐 Generated password ({length} characters):\n{password}\n\n⚠️ Store this securely!"
         except Exception as e:
             return f"Error generating password: {str(e)}"
