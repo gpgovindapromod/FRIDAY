@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import Lenis from 'lenis';
 import { AnimatePresence } from 'framer-motion';
 import { Volume2, VolumeX, ArrowRight, ArrowLeft, Layers } from 'lucide-react';
 import LandingPage from './components/LandingPage';
-import Lightfall from './components/Lightfall';
 import WorkspaceDrawer from './components/WorkspaceDrawer';
 import { attachHudAudioChain } from './utils/hudAudioEngine';
 import { blobToBase64, startVadVoiceCapture } from './utils/voiceRecorder';
@@ -28,6 +28,7 @@ const HISTORY_CARDS = [
 
 export default function App() {
   const [view, setView] = useState('landing');
+  const [themeMode, setThemeMode] = useState('moody'); // 'moody' | 'autumn'
   const [orbState, setOrbState] = useState('idle');
   const [audioLevel, setAudioLevel] = useState(0);
   const [transcript, setTranscript] = useState('Tap the microphone or pick a command');
@@ -99,6 +100,21 @@ export default function App() {
     voiceOutputRef.current = voiceOutput;
     preferencesRef.current = preferences;
   }, [duplexEnabled, orbState, selectedModel, conversationId, coords, voiceOutput, preferences]);
+
+  useEffect(() => {
+    if (view !== 'landing') return undefined;
+    const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    let rafId = 0;
+    const raf = (time) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, [view]);
 
   useEffect(() => {
     const onResize = () => setIsDesktop(window.innerWidth >= 768);
@@ -1115,7 +1131,11 @@ export default function App() {
       style={{
         position: 'relative',
         minHeight: '100vh',
-        background: 'radial-gradient(circle at 50% 45%, #1d1f3a 0%, #121324 55%, #0c0d1a 100%)',
+        background:
+          themeMode === 'autumn'
+            ? 'radial-gradient(ellipse 90% 60% at 20% 10%, rgba(238, 107, 36, 0.18), transparent 55%), radial-gradient(ellipse 70% 50% at 85% 80%, rgba(255, 190, 120, 0.12), transparent 55%), #14060c'
+            : 'radial-gradient(ellipse 90% 60% at 20% 10%, rgba(100, 232, 255, 0.12), transparent 55%), radial-gradient(ellipse 70% 50% at 85% 80%, rgba(129, 140, 248, 0.1), transparent 55%), #060911',
+        '--cyan': themeMode === 'autumn' ? '#ee6b24' : '#64e8ff',
         color: '#f1f5f9',
         display: 'flex',
         flexDirection: 'column',
@@ -1123,7 +1143,9 @@ export default function App() {
         fontFamily: "'Inter', sans-serif",
       }}
     >
+      {/* Portfolio-main Moody Atmospheric Background */}
       <div
+        aria-hidden="true"
         style={{
           position: 'fixed',
           top: 0,
@@ -1132,26 +1154,12 @@ export default function App() {
           height: '100dvh',
           zIndex: 0,
           pointerEvents: 'none',
+          background:
+            themeMode === 'autumn'
+              ? 'radial-gradient(ellipse 90% 60% at 20% 10%, rgba(238, 107, 36, 0.2), transparent 55%), radial-gradient(ellipse 70% 50% at 85% 80%, rgba(255, 190, 120, 0.14), transparent 55%), #14060c'
+              : 'radial-gradient(ellipse 90% 60% at 20% 10%, rgba(100, 232, 255, 0.14), transparent 55%), radial-gradient(ellipse 70% 50% at 85% 80%, rgba(129, 140, 248, 0.1), transparent 55%), #060911',
         }}
-      >
-        <Lightfall
-          colors={['#22d3ee', '#d97757', '#ffffff']}
-          backgroundColor="#121324"
-          speed={0.3}
-          streakCount={3}
-          streakWidth={isDesktop ? 0.75 : 0.65}
-          zoom={isDesktop ? 3 : 2.2}
-          twinkle={0.35}
-          backgroundGlow={0.12}
-          headGlow={0.6}
-          bloom={0.35}
-          opacity={0.45}
-          fade={0.25}
-          mouseInteraction={isDesktop}
-          holdToWarp={false}
-          intro
-        />
-      </div>
+      />
 
       {/* Top Header */}
       <header
@@ -1239,8 +1247,27 @@ export default function App() {
               </button>
             </>
           ) : (
-            <button
-              onClick={() => launchWithPrompt('')}
+            <>
+              <button
+                onClick={() => setThemeMode((m) => (m === 'moody' ? 'autumn' : 'moody'))}
+                className="mono"
+                title="Switch theme"
+                style={{
+                  padding: '7px 12px',
+                  borderRadius: '999px',
+                  border: '1px solid rgba(220, 230, 237, 0.16)',
+                  background: 'rgba(255,255,255,0.04)',
+                  color: themeMode === 'autumn' ? '#ee6b24' : '#64e8ff',
+                  fontSize: '0.75rem',
+                  cursor: 'pointer',
+                  textTransform: 'uppercase',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {themeMode === 'autumn' ? 'Autumn' : 'Moody'}
+              </button>
+              <button
+                onClick={() => launchWithPrompt('')}
               style={{
                 padding: '8px 14px',
                 borderRadius: '999px',
@@ -1259,13 +1286,18 @@ export default function App() {
             >
               Voice Cockpit <ArrowRight size={14} />
             </button>
+            </>
           )}
         </div>
       </header>
 
       <AnimatePresence mode="wait">
         {view === 'landing' ? (
-          <LandingPage capabilities={HISTORY_CARDS} onLaunch={launchWithPrompt} />
+          <LandingPage
+            capabilities={HISTORY_CARDS}
+            onLaunch={launchWithPrompt}
+            accent={themeMode === 'autumn' ? '#ee6b24' : '#64e8ff'}
+          />
         ) : (
           <Suspense fallback={null}>
             <VoiceWorkspace

@@ -26,7 +26,12 @@ html, body {
   color: var(--text-primary);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+img, video {
+  max-width: 100%;
+  height: auto;
 }
 
 body {
@@ -184,6 +189,22 @@ body {
   border-top: 1px solid rgba(148, 163, 184, 0.1);
   color: #e2e8f0;
   vertical-align: top;
+}
+
+@media (max-width: 480px) {
+  .hide-xs {
+    display: none !important;
+  }
+
+  .hero-prompt-form {
+    flex-wrap: wrap;
+    padding: 10px 12px !important;
+  }
+
+  .hero-prompt-form button[type="submit"] {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 ::-webkit-scrollbar {

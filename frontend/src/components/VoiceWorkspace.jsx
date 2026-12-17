@@ -135,7 +135,7 @@ export default function VoiceWorkspace({
               borderRadius: '8px',
               border: 'none',
               background: active ? 'rgba(34, 211, 238, 0.16)' : 'transparent',
-              color: active ? '#22d3ee' : '#94a3b8',
+              color: active ? 'var(--cyan)' : '#94a3b8',
               fontSize: '0.75rem',
               fontWeight: active ? 600 : 500,
               cursor: 'pointer',
@@ -196,11 +196,11 @@ export default function VoiceWorkspace({
                   width: '9px',
                   height: '9px',
                   borderRadius: '50%',
-                  background: duplexConnected ? '#22d3ee' : '#f59e0b',
-                  boxShadow: duplexConnected ? '0 0 12px #22d3ee' : 'none',
+                  background: duplexConnected ? 'var(--cyan)' : '#f59e0b',
+                  boxShadow: duplexConnected ? '0 0 12px var(--cyan)' : 'none',
                 }}
               />
-              <span className="mono" style={{ fontSize: '0.76rem', color: '#22d3ee', letterSpacing: '0.1em' }}>
+              <span className="mono" style={{ fontSize: '0.76rem', color: 'var(--cyan)', letterSpacing: '0.1em' }}>
                 {duplexConnected ? 'LIVE FULL DUPLEX' : 'RECONNECTING LINK...'}
               </span>
               <span style={{ color: '#475569' }}>·</span>
@@ -221,7 +221,7 @@ export default function VoiceWorkspace({
                   border: showLiveTranscript
                     ? '1px solid rgba(34,211,238,0.45)'
                     : '1px solid rgba(255,255,255,0.1)',
-                  color: showLiveTranscript ? '#22d3ee' : '#cbd5e1',
+                  color: showLiveTranscript ? 'var(--cyan)' : '#cbd5e1',
                   fontSize: '0.76rem',
                   cursor: 'pointer',
                   display: 'inline-flex',
@@ -294,7 +294,7 @@ export default function VoiceWorkspace({
                   border: duplexMuted
                     ? '1px solid rgba(239, 68, 68, 0.4)'
                     : '1px solid rgba(34, 211, 238, 0.35)',
-                  color: duplexMuted ? '#fca5a5' : '#22d3ee',
+                  color: duplexMuted ? '#fca5a5' : 'var(--cyan)',
                   textTransform: 'uppercase',
                 }}
               >
@@ -315,7 +315,7 @@ export default function VoiceWorkspace({
                 }}
               >
                 <div style={{ fontSize: '0.84rem', color: '#94a3b8' }}>
-                  <span className="mono" style={{ color: '#22d3ee', marginRight: '8px', fontSize: '0.72rem' }}>
+                  <span className="mono" style={{ color: 'var(--cyan)', marginRight: '8px', fontSize: '0.72rem' }}>
                     YOU
                   </span>
                   {latestTurn?.cmd || transcript}
@@ -451,7 +451,7 @@ export default function VoiceWorkspace({
                   padding: '7px 14px',
                   borderRadius: '10px',
                   border: 'none',
-                  background: '#22d3ee',
+                  background: 'var(--cyan)',
                   color: '#0c0d1a',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -471,7 +471,7 @@ export default function VoiceWorkspace({
         {showLiveTranscript && (
           <aside className="cockpit-stage" style={{ padding: '14px 16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-              <span className="mono" style={{ fontSize: '0.72rem', color: '#22d3ee' }}>
+              <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--cyan)' }}>
                 CONVERSATION LOG
               </span>
               <button
@@ -505,7 +505,7 @@ export default function VoiceWorkspace({
                     gap: '8px',
                   }}
                 >
-                  <div style={{ fontSize: '0.82rem', color: '#22d3ee' }}>You: {m.cmd}</div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--cyan)' }}>You: {m.cmd}</div>
                   <div style={{ fontSize: '0.86rem' }}>
                     {m.reply ? <MarkdownMessage content={m.reply} /> : <span style={{ color: '#94a3b8' }}>Thinking...</span>}
                   </div>
@@ -532,7 +532,7 @@ export default function VoiceWorkspace({
       {/* Left Rail: Acoustic Orb + Live Duplex Launcher */}
       <aside className="cockpit-rail">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span className="mono" style={{ fontSize: '0.72rem', color: '#22d3ee', letterSpacing: '0.12em' }}>
+          <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--cyan)', letterSpacing: '0.12em' }}>
             ACOUSTIC CORE
           </span>
           <span
@@ -542,7 +542,7 @@ export default function VoiceWorkspace({
               padding: '3px 8px',
               borderRadius: '999px',
               background: orbState === 'idle' ? 'rgba(148,163,184,0.12)' : 'rgba(34,211,238,0.16)',
-              color: orbState === 'idle' ? '#94a3b8' : '#22d3ee',
+              color: orbState === 'idle' ? '#94a3b8' : 'var(--cyan)',
               textTransform: 'uppercase',
             }}
           >
@@ -576,7 +576,7 @@ export default function VoiceWorkspace({
               gap: '8px',
             }}
           >
-            <Radio size={15} color="#22d3ee" />
+            <Radio size={15} color="var(--cyan)" />
             <span>Start Live Full Duplex</span>
           </button>
           <p className="mono" style={{ fontSize: '0.75rem', color: '#94a3b8', textAlign: 'center', lineHeight: 1.4 }}>
@@ -593,7 +593,7 @@ export default function VoiceWorkspace({
               borderRadius: '11px',
               background: 'rgba(34, 211, 238, 0.12)',
               border: '1px solid rgba(34, 211, 238, 0.35)',
-              color: '#22d3ee',
+              color: 'var(--cyan)',
               fontSize: '0.78rem',
               fontWeight: 600,
               cursor: 'pointer',
@@ -646,7 +646,7 @@ export default function VoiceWorkspace({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span className="mono" style={{ fontSize: '0.74rem', color: '#22d3ee', letterSpacing: '0.1em' }}>
+            <span className="mono" style={{ fontSize: '0.74rem', color: 'var(--cyan)', letterSpacing: '0.1em' }}>
               WORKSPACE
             </span>
             <span style={{ color: '#475569' }}>·</span>
@@ -703,7 +703,7 @@ export default function VoiceWorkspace({
                 border: '1px solid rgba(34, 211, 238, 0.16)',
               }}
             >
-              <Sparkles size={24} color="#22d3ee" style={{ marginBottom: '10px' }} />
+              <Sparkles size={24} color="var(--cyan)" style={{ marginBottom: '10px' }} />
               <h2 style={{ fontSize: '1.25rem', fontWeight: 600, color: '#f8fafc', marginBottom: '8px' }}>
                 At your service, {preferences?.address_as || 'Sir'}.
               </h2>
@@ -716,7 +716,7 @@ export default function VoiceWorkspace({
                 style={{
                   padding: '10px 20px',
                   borderRadius: '999px',
-                  background: '#22d3ee',
+                  background: 'var(--cyan)',
                   border: 'none',
                   color: '#07080d',
                   fontSize: '0.84rem',
@@ -752,7 +752,7 @@ export default function VoiceWorkspace({
                       color: '#f8fafc',
                     }}
                   >
-                    <div className="mono" style={{ fontSize: '0.67rem', color: '#22d3ee', marginBottom: '4px', display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <div className="mono" style={{ fontSize: '0.67rem', color: 'var(--cyan)', marginBottom: '4px', display: 'flex', gap: '6px', alignItems: 'center' }}>
                       <User size={11} /> YOU · {m.time}
                     </div>
                     {m.cmd}
@@ -882,7 +882,7 @@ export default function VoiceWorkspace({
                 padding: '10px 16px',
                 borderRadius: '12px',
                 border: 'none',
-                background: '#22d3ee',
+                background: 'var(--cyan)',
                 color: '#0c0d1a',
                 fontWeight: 600,
                 cursor: 'pointer',
