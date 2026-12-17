@@ -93,7 +93,7 @@ export default function LandingPage({ capabilities, onLaunch, accent = '#64e8ff'
                 transition={{ type: 'spring', stiffness: 420, damping: 18 }}
                 style={{ display: 'inline-block' }}
               >
-                {char}
+                {char === ' ' ? '\u00A0' : char}
               </motion.span>
             ))}
           </motion.h1>
@@ -177,20 +177,10 @@ export default function LandingPage({ capabilities, onLaunch, accent = '#64e8ff'
           />
           <button
             type="submit"
+            className="btn btn-primary"
             style={{
-              padding: '9px 18px',
               borderRadius: '11px',
-              border: 'none',
-              background: accent,
-              color: '#060911',
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '0.84rem',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
+              padding: '9px 18px',
             }}
           >
             Ask FRIDAY <ArrowRight size={15} />
@@ -272,19 +262,16 @@ export default function LandingPage({ capabilities, onLaunch, accent = '#64e8ff'
           {capabilities.slice(0, 6).map((cap) => (
             <SpotlightCard
               key={cap.label}
+              className="card"
               accent={accent}
               spotlightColor={`${accent}26`}
               onClick={() => onLaunch(cap.cmd)}
               style={{
-                background: 'rgba(10, 15, 26, 0.78)',
-                border: '1px solid rgba(220, 230, 237, 0.12)',
-                borderRadius: '18px',
                 padding: '26px',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '12px',
                 cursor: 'pointer',
-                backdropFilter: 'blur(12px)',
               }}
             >
               <span
@@ -328,12 +315,8 @@ export default function LandingPage({ capabilities, onLaunch, accent = '#64e8ff'
           ].map((stat) => (
             <div
               key={stat.metric}
-              style={{
-                padding: '22px',
-                borderRadius: '16px',
-                background: 'rgba(10, 15, 26, 0.6)',
-                border: '1px solid rgba(220, 230, 237, 0.1)',
-              }}
+              className="card"
+              style={{ padding: '22px' }}
             >
               <div
                 style={{
@@ -392,12 +375,8 @@ export default function LandingPage({ capabilities, onLaunch, accent = '#64e8ff'
           ].map((item) => (
             <div
               key={item.step}
-              style={{
-                padding: '22px',
-                borderRadius: '16px',
-                background: 'rgba(10, 15, 26, 0.65)',
-                border: '1px solid rgba(220, 230, 237, 0.1)',
-              }}
+              className="card"
+              style={{ padding: '22px' }}
             >
               <div className="mono" style={{ fontSize: '0.78rem', color: accent, marginBottom: '6px' }}>
                 STEP {item.step}

@@ -45,6 +45,57 @@ body {
   font-family: var(--mono);
 }
 
+/* Central Design System Components */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--cyan);
+  color: var(--bg-primary);
+  border: none;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover {
+  border-color: var(--border-active);
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  backdrop-filter: blur(18px);
+}
+
 .cockpit-shell {
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
@@ -189,6 +240,71 @@ body {
   border-top: 1px solid rgba(148, 163, 184, 0.1);
   color: #e2e8f0;
   vertical-align: top;
+}
+
+/* Header */
+.fr-header {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fr-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.fr-logo {
+  font-size: 1.15rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fr-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.fr-actions button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 899px) {
+  .fr-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding-right: 96px;
+    background: rgba(6, 9, 17, 0.85);
+    backdrop-filter: blur(12px);
+  }
+  .fr-status-text,
+  .fr-divider,
+  .fr-mobile-hide { display: none !important; }
+  .fr-actions { gap: 6px; }
+}
+
+@media (max-width: 560px) {
+  .fr-theme-btn { display: none; }
+  .fr-logo { font-size: 1rem; }
+  .fr-logo small { display: none; }
+  .fr-vault-label { display: none; }
+  .fr-cta { padding: 7px 11px !important; font-size: 0.76rem !important; }
 }
 
 @media (max-width: 480px) {

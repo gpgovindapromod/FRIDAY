@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import Lenis from 'lenis';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Volume2, VolumeX, ArrowRight, ArrowLeft, Layers } from 'lucide-react';
 import LandingPage from './components/LandingPage';
 import WorkspaceDrawer from './components/WorkspaceDrawer';
@@ -28,7 +28,8 @@ const HISTORY_CARDS = [
 
 export default function App() {
   const [view, setView] = useState('landing');
-  const [themeMode, setThemeMode] = useState('moody'); // 'moody' | 'autumn'
+  const [themeMode, setThemeMode] = useState('moody');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // 'moody' | 'autumn'
   const [orbState, setOrbState] = useState('idle');
   const [audioLevel, setAudioLevel] = useState(0);
   const [transcript, setTranscript] = useState('Tap the microphone or pick a command');
@@ -59,7 +60,7 @@ export default function App() {
   const [personaModes, setPersonaModes] = useState([]);
   const [voiceProfiles, setVoiceProfiles] = useState([]);
   const [isDesktop, setIsDesktop] = useState(
-    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+    typeof window !== 'undefined' ? window.innerWidth >= 900 : true
   );
   const [activeResult, setActiveResult] = useState({
     title: 'FRIDAY Ready',
@@ -117,7 +118,7 @@ export default function App() {
   }, [view]);
 
   useEffect(() => {
-    const onResize = () => setIsDesktop(window.innerWidth >= 768);
+    const onResize = () => setIsDesktop(window.innerWidth >= 900);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -165,7 +166,7 @@ export default function App() {
         .then((d) => {
           if (d?.user) setUser(d.user);
         })
-        .catch(() => {});
+        .catch(() => { });
     }
 
     syncWorkspaceData();
@@ -173,7 +174,7 @@ export default function App() {
     if ('geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition(
         (pos) => setCoords({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
-        () => {}
+        () => { }
       );
     }
   }, [token]);
@@ -384,7 +385,7 @@ export default function App() {
         // Ignore invalid URLs
       }
     } else if (action.type === 'reminder' && action.seconds > 0) {
-      setTimeout(() => alert(`⏰ Reminder: ${action.task}`), action.seconds * 1000);
+      setTimeout(() => alert(`â° Reminder: ${action.task}`), action.seconds * 1000);
     } else if (action.type === 'save_note') {
       const items = readStore('friday_notes');
       items.unshift({ title: action.title, content: action.content, at: Date.now() });
@@ -467,7 +468,7 @@ export default function App() {
     duplexMicRef.current.setPaused(nextMuted);
     setDuplexMuted(nextMuted);
     audioLevelRef.current = 0;
-    setTranscript(nextMuted ? 'Microphone muted' : 'Microphone unmuted — speak anytime');
+    setTranscript(nextMuted ? 'Microphone muted' : 'Microphone unmuted â€” speak anytime');
   };
 
   const interruptDuplexTurn = () => {
@@ -477,7 +478,7 @@ export default function App() {
     setActiveTool('');
     audioLevelRef.current = 0;
     setOrbState(duplexEnabledRef.current ? 'listening' : 'idle');
-    setTranscript('Interrupted — listening...');
+    setTranscript('Interrupted â€” listening...');
   };
 
   const upsertDuplexTurnMessage = (turnId, promptText) => {
@@ -499,7 +500,7 @@ export default function App() {
     if (!ev || typeof ev !== 'object') return;
 
     if ((ev.type === 'ready' || ev.type === 'pong') && Array.isArray(ev.due_reminders) && ev.due_reminders.length > 0) {
-      const text = ev.due_reminders.map((r) => `Reminder: ${r.task}`).join(' · ');
+      const text = ev.due_reminders.map((r) => `Reminder: ${r.task}`).join(' Â· ');
       setTranscript(text);
     }
 
@@ -566,14 +567,14 @@ export default function App() {
           prev.map((m) =>
             m.id === entry.msgId
               ? {
-                  ...m,
-                  reply: finalReply,
-                  model: ev.model || m.model,
-                  generatedImage:
-                    ev.action?.type === 'generated_image'
-                      ? `data:${ev.action.mime_type || 'image/png'};base64,${ev.action.data_base64}`
-                      : m.generatedImage,
-                }
+                ...m,
+                reply: finalReply,
+                model: ev.model || m.model,
+                generatedImage:
+                  ev.action?.type === 'generated_image'
+                    ? `data:${ev.action.mime_type || 'image/png'};base64,${ev.action.data_base64}`
+                    : m.generatedImage,
+              }
               : m
           )
         );
@@ -607,7 +608,7 @@ export default function App() {
   const toggleDuplex = async () => {
     if (duplexEnabledRef.current) {
       stopDuplexSession();
-      setTranscript('Live duplex paused — tap orb or Live Duplex to resume.');
+      setTranscript('Live duplex paused â€” tap orb or Live Duplex to resume.');
       return;
     }
 
@@ -643,7 +644,7 @@ export default function App() {
         duplexWsRef.current?.sendBargeIn();
         setActiveTool('');
         setOrbState('listening');
-        setTranscript('Interrupted — listening...');
+        setTranscript('Interrupted â€” listening...');
       },
       onUtterance: ({ audioBase64, filename, mimeType }) => {
         if (!duplexWsRef.current?.isOpen()) {
@@ -675,7 +676,7 @@ export default function App() {
       duplexMicRef.current = mic;
       setDuplexEnabled(true);
       setOrbState('listening');
-      setTranscript('Live Duplex active — speak anytime, interrupt freely.');
+      setTranscript('Live Duplex active â€” speak anytime, interrupt freely.');
     } catch (err) {
       wsClient.close();
       duplexWsRef.current = null;
@@ -748,7 +749,7 @@ export default function App() {
         localStorage.removeItem('friday_token');
         setToken('');
         setUser(null);
-        const authMsg = 'Session expired. Cleared stale token—please resend your message.';
+        const authMsg = 'Session expired. Cleared stale tokenâ€”please resend your message.';
         setMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, reply: authMsg } : m)));
         setOrbState('idle');
         return;
@@ -807,14 +808,14 @@ export default function App() {
           prev.map((m) =>
             m.id === msgId
               ? {
-                  ...m,
-                  reply: finalReply,
-                  model: finalEvent?.model || m.model,
-                  generatedImage:
-                    finalEvent?.action?.type === 'generated_image'
-                      ? `data:${finalEvent.action.mime_type || 'image/png'};base64,${finalEvent.action.data_base64}`
-                      : m.generatedImage,
-                }
+                ...m,
+                reply: finalReply,
+                model: finalEvent?.model || m.model,
+                generatedImage:
+                  finalEvent?.action?.type === 'generated_image'
+                    ? `data:${finalEvent.action.mime_type || 'image/png'};base64,${finalEvent.action.data_base64}`
+                    : m.generatedImage,
+              }
               : m
           )
         );
@@ -930,7 +931,7 @@ export default function App() {
     rec.onerror = (e) => {
       const errorMap = {
         'not-allowed': 'Microphone permission denied. Allow mic access in browser settings.',
-        'no-speech': 'No speech detected — tap orb to try again.',
+        'no-speech': 'No speech detected â€” tap orb to try again.',
         'audio-capture': 'Microphone not found or in use by another app.',
         network: 'Browser speech service unreachable. Switch away from Offline mode to use Whisper.',
       };
@@ -974,11 +975,11 @@ export default function App() {
         gaplessPlayerRef.current?.stopAll();
         duplexWsRef.current?.sendBargeIn();
         setOrbState('listening');
-        setTranscript('Interrupted — listening...');
+        setTranscript('Interrupted â€” listening...');
         return;
       }
       stopDuplexSession();
-      setTranscript('Live duplex paused — tap orb or Live Duplex to resume.');
+      setTranscript('Live duplex paused â€” tap orb or Live Duplex to resume.');
       return;
     }
 
@@ -1024,13 +1025,13 @@ export default function App() {
       }
 
       if (!recorded.hadSpeech && recorded.durationMs > 5000) {
-        setTranscript('No speech detected — tap orb to try again.');
+        setTranscript('No speech detected â€” tap orb to try again.');
         setOrbState('idle');
         return;
       }
 
       if (!recorded.blob || recorded.blob.size < 900 || recorded.durationMs < 250) {
-        setTranscript('Recording too short — tap orb and speak clearly.');
+        setTranscript('Recording too short â€” tap orb and speak clearly.');
         setOrbState('idle');
         return;
       }
@@ -1056,7 +1057,7 @@ export default function App() {
 
       const text = (data.text || '').trim();
       if (!text) {
-        setTranscript('Could not catch any words — please try again.');
+        setTranscript('Could not catch any words â€” please try again.');
         setOrbState('idle');
         return;
       }
@@ -1128,6 +1129,7 @@ export default function App() {
 
   return (
     <div
+      data-theme={themeMode}
       style={{
         position: 'relative',
         minHeight: '100vh',
@@ -1161,135 +1163,192 @@ export default function App() {
         }}
       />
 
-      {/* Top Header */}
-      <header
-        style={{
-          position: 'relative',
-          zIndex: 1,
-          width: '100%',
-          maxWidth: '1520px',
-          margin: '0 auto 14px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div onClick={() => setView('landing')} style={{ fontSize: '1.15rem', fontWeight: 600, cursor: 'pointer' }}>
-            <span style={{ color: '#22d3ee' }}>F.R.I.D.A.Y.</span>{' '}
-            <span style={{ color: '#f8fafc', fontSize: '0.85rem', fontWeight: 400 }}>v2</span>
-          </div>
-          <span style={{ width: '1px', height: '18px', background: 'rgba(255,255,255,0.12)' }} />
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', color: '#cbd5e1' }}>
-            <span
-              style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                background: backendOnline ? '#4ade80' : '#f87171',
-                boxShadow: backendOnline ? '0 0 8px #4ade80' : 'none',
-              }}
-            />
-            <span>{aiEnabled ? 'Multi-Model AI' : 'FRIDAY Core'}</span>
-          </div>
-        </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', color: '#94a3b8' }}>
-          <button
-            onClick={() => setDrawerOpen(true)}
-            title="Notes, Tasks & Memory Vault"
-            style={{
-              padding: '6px 12px',
-              borderRadius: '8px',
-              background: 'rgba(34,211,238,0.1)',
-              border: '1px solid rgba(34,211,238,0.28)',
-              color: '#22d3ee',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '0.78rem',
-            }}
-          >
-            <Layers size={14} /> Vault
-          </button>
 
-          {view === 'dashboard' ? (
-            <>
-              <button
-                onClick={() =>
-                  setVoiceOutput((v) => {
-                    if (v) stopSpeaking();
-                    return !v;
-                  })
-                }
-                title={voiceOutput ? 'Mute voice' : 'Enable voice'}
-                style={{ background: 'none', border: 'none', color: voiceOutput ? '#22d3ee' : '#64748b', cursor: 'pointer' }}
-              >
-                {voiceOutput ? <Volume2 size={18} /> : <VolumeX size={18} />}
-              </button>
-              <button
-                onClick={() => setView('landing')}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: '8px',
-                  background: 'rgba(255,255,255,0.06)',
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  color: '#f8fafc',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  fontSize: '0.8rem',
-                }}
-              >
-                <ArrowLeft size={14} /> Home
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                onClick={() => setThemeMode((m) => (m === 'moody' ? 'autumn' : 'moody'))}
-                className="mono"
-                title="Switch theme"
-                style={{
-                  padding: '7px 12px',
-                  borderRadius: '999px',
-                  border: '1px solid rgba(220, 230, 237, 0.16)',
-                  background: 'rgba(255,255,255,0.04)',
-                  color: themeMode === 'autumn' ? '#ee6b24' : '#64e8ff',
-                  fontSize: '0.75rem',
-                  cursor: 'pointer',
-                  textTransform: 'uppercase',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {themeMode === 'autumn' ? 'Autumn' : 'Moody'}
-              </button>
-              <button
-                onClick={() => launchWithPrompt('')}
-              style={{
-                padding: '8px 14px',
-                borderRadius: '999px',
-                border: 'none',
-                background: '#f4f1ea',
-                color: '#0e0e0d',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: '0.82rem',
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-              }}
-            >
-              Voice Cockpit <ArrowRight size={14} />
-            </button>
-            </>
-          )}
-        </div>
-      </header>
+      {!isDesktop && (
+        <button
+          onClick={() => setMobileMenuOpen((o) => !o)}
+          className="mono"
+          aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileMenuOpen}
+          style={{
+            position: 'fixed',
+            top: '14px',
+            right: '14px',
+            zIndex: 60,
+            padding: '7px 14px',
+            borderRadius: '999px',
+            background: 'rgba(13, 15, 28, 0.85)',
+            border: '1px solid var(--border-active)',
+            color: 'var(--cyan)',
+            fontSize: '0.76rem',
+            cursor: 'pointer',
+            backdropFilter: 'blur(12px)',
+          }}
+        >
+          {mobileMenuOpen ? 'Close' : 'Menu +'}
+        </button>
+      )}
+
+      {!isDesktop && mobileMenuOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation"
+          style={{
+            position: 'fixed',
+            top: 0,
+            right: 0,
+            width: 'min(360px, 82vw)',
+            height: '100dvh',
+            borderLeft: '1px solid var(--border)',
+            zIndex: 55,
+            background: 'rgba(6, 9, 17, 0.96)',
+            backdropFilter: 'blur(20px)',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            padding: '84px 28px 36px',
+            overflowY: 'auto',
+          }}
+        >
+            <div className="mono" style={{ fontSize: '0.75rem', color: 'var(--cyan)', letterSpacing: '0.16em' }}>
+              F.R.I.D.A.Y. // NAVIGATION
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+              {[
+                { num: '01', label: 'Home', action: () => setView('landing') },
+                {
+                  num: '02',
+                  label: 'Capabilities',
+                  action: () => {
+                    setView('landing');
+                    setTimeout(() => document.getElementById('capabilities')?.scrollIntoView({ behavior: 'smooth' }), 80);
+                  },
+                },
+                { num: '03', label: 'Vault', action: () => setDrawerOpen(true) },
+              { num: '04', label: 'Voice Cockpit', action: () => launchWithPrompt('') },
+                {
+                  num: '05',
+                label: 'Theme: ' + (themeMode === 'autumn' ? 'Autumn' : 'Moody'),
+                  action: () => setThemeMode((m) => (m === 'moody' ? 'autumn' : 'moody')),
+                },
+              ].map((item, idx) => (
+                <motion.button
+                  key={item.num}
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.08 + idx * 0.05 }}
+                  whileHover={{ x: 8, color: 'var(--cyan)' }}
+                  onClick={() => {
+                    item.action();
+                    setMobileMenuOpen(false);
+                  }}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    textAlign: 'left',
+                    fontFamily: 'var(--heading)',
+                    fontSize: 'clamp(1.8rem, 6vw, 2.6rem)',
+                    fontWeight: 700,
+                    color: '#dce6ed',
+                    cursor: 'pointer',
+                    textTransform: 'uppercase',
+                    display: 'flex',
+                    alignItems: 'baseline',
+                    gap: '14px',
+                  }}
+                >
+                  <span className="mono" style={{ fontSize: '0.85rem', color: 'var(--cyan)' }}>{item.num}</span>
+                  <span>{item.label}</span>
+                </motion.button>
+              ))}
+            </div>
+            <div className="mono" style={{ display: 'flex', gap: '20px', fontSize: '0.82rem' }}>
+              <a href="https://github.com/gpgovindapromod/FRIDAY" target="_blank" rel="noreferrer" style={{ color: '#94a3b8', textDecoration: 'none' }}>GitHub</a>
+              <a href="https://friday-eight-sigma.vercel.app/" target="_blank" rel="noreferrer" style={{ color: 'var(--cyan)', textDecoration: 'none' }}>Live Demo</a>
+            </div>
+          </div>
+      )}
+
+{/* Top Header */}
+      <header className="fr-header">
+  <div className="fr-brand">
+    <div className="fr-logo" onClick={() => setView('landing')}>
+      <span style={{ color: 'var(--cyan)' }}>F.R.I.D.A.Y.</span>{' '}
+      <small style={{ color: '#f8fafc', fontSize: '0.85rem', fontWeight: 400 }}>v2</small>
+    </div>
+    <span className="fr-divider" style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.12)' }} />
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', color: '#cbd5e1' }}>
+      <span style={{
+        width: 8, height: 8, borderRadius: '50%',
+        background: backendOnline ? '#4ade80' : '#f87171',
+        boxShadow: backendOnline ? '0 0 8px #4ade80' : 'none',
+      }} />
+      <span className="fr-status-text">{aiEnabled ? 'Multi-Model AI' : 'FRIDAY Core'}</span>
+    </div>
+  </div>
+
+  <div className="fr-actions" style={{ color: '#94a3b8' }}>
+    <button className="fr-mobile-hide" onClick={() => setDrawerOpen(true)}
+      title="Notes, Tasks & Memory Vault"
+      style={{
+        padding: '6px 12px', borderRadius: 8, background: 'rgba(34,211,238,0.1)',
+        border: '1px solid rgba(34,211,238,0.28)', color: 'var(--cyan)', cursor: 'pointer',
+        display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem',
+      }}
+    >
+      <Layers size={14} /> <span className="fr-vault-label">Vault</span>
+    </button>
+
+    {view === 'dashboard' ? (
+      <>
+        <button
+          onClick={() => setVoiceOutput((v) => { if (v) stopSpeaking(); return !v; })}
+          title={voiceOutput ? 'Mute voice' : 'Enable voice'}
+          style={{ background: 'none', border: 'none', color: voiceOutput ? 'var(--cyan)' : '#64748b', cursor: 'pointer' }}
+        >
+          {voiceOutput ? <Volume2 size={18} /> : <VolumeX size={18} />}
+        </button>
+        <button
+          onClick={() => setView('landing')}
+          style={{
+            padding: '6px 12px', borderRadius: 8, background: 'rgba(255,255,255,0.06)',
+            border: '1px solid rgba(255,255,255,0.1)', color: '#f8fafc', cursor: 'pointer',
+            display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.8rem',
+          }}
+        >
+          <ArrowLeft size={14} /> Home
+        </button>
+      </>
+    ) : (
+      <>
+        <button
+          className="fr-theme-btn mono"
+          onClick={() => setThemeMode((m) => (m === 'moody' ? 'autumn' : 'moody'))}
+          title="Switch theme"
+          style={{
+            padding: '7px 12px', borderRadius: 999, border: '1px solid rgba(220,230,237,0.16)',
+            background: 'rgba(255,255,255,0.04)', color: themeMode === 'autumn' ? '#ee6b24' : '#64e8ff',
+            fontSize: '0.75rem', cursor: 'pointer', textTransform: 'uppercase',
+          }}
+        >
+          {themeMode === 'autumn' ? 'Autumn' : 'Moody'}
+        </button>
+        <button
+          className="fr-cta fr-mobile-hide"
+          onClick={() => launchWithPrompt('')}
+          style={{
+            padding: '8px 14px', borderRadius: 999, border: 'none', background: '#f4f1ea',
+            color: '#0e0e0d', fontWeight: 600, cursor: 'pointer', display: 'flex',
+            alignItems: 'center', gap: 6, fontSize: '0.82rem',
+          }}
+        >
+          Voice Cockpit <ArrowRight size={14} />
+        </button>
+      </>
+    )}
+  </div>
+</header>
 
       <AnimatePresence mode="wait">
         {view === 'landing' ? (
@@ -1299,7 +1358,7 @@ export default function App() {
             accent={themeMode === 'autumn' ? '#ee6b24' : '#64e8ff'}
           />
         ) : (
-          <Suspense fallback={null}>
+          <Suspense key="dashboard" fallback={null}>
             <VoiceWorkspace
               historyCards={HISTORY_CARDS}
               orbState={orbState}
@@ -1378,6 +1437,6 @@ export default function App() {
         onAuth={handleAuth}
         onLogout={handleLogout}
       />
-    </div>
+    </div >
   );
 }
