@@ -1,0 +1,1 @@
+"""FRIDAY enterprise backend package."""

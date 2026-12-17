@@ -1,9 +1,9 @@
 import unittest
 from unittest.mock import patch
 
-from friday.assistant import FRIDAYAssistant
-from friday.automations import convert_length
-from friday.features import calculate_math_expression
+from backend.app.services.assistant import FRIDAYAssistant
+from backend.app.services.info import calculate_math_expression
+from backend.app.services.utilities import convert_length
 
 
 class TestFridayAssistant(unittest.TestCase):
@@ -11,7 +11,6 @@ class TestFridayAssistant(unittest.TestCase):
         self.assistant = FRIDAYAssistant()
 
     def test_greeting_word_boundary(self):
-        # "which" contains "hi" as a substring, should NOT trigger greeting
         resp = self.assistant.process_command("which planet is largest")
         self.assertNotIn("Hello!", resp)
         self.assertNotIn("Hi there!", resp)
@@ -27,7 +26,7 @@ class TestFridayAssistant(unittest.TestCase):
 
     def test_help_command(self):
         resp = self.assistant.process_command("help")
-        self.assertIn("BASIC & FUN:", resp)
+        self.assertIn("Available commands:", resp)
 
     def test_time_natural_variations(self):
         for phrase in ["what is the current time", "What time is it?", "tell me the time"]:
@@ -50,17 +49,17 @@ class TestFridayAssistant(unittest.TestCase):
         self.assertIn("Which stock", self.assistant.process_command("stock price"))
 
     def test_define_wikipedia_and_weather_routing(self):
-        with patch("friday.assistant.get_word_definition", return_value={"noun": ["exactness"]}) as mock_def:
+        with patch("backend.app.services.assistant.get_word_definition", return_value={"noun": ["exactness"]}) as mock_def:
             resp = self.assistant.process_command("what is the meaning of precision")
             mock_def.assert_called_once_with("precision")
             self.assertIn("Definition of 'precision'", resp)
 
-        with patch("friday.assistant.search_wikipedia", return_value="According to Wikipedia: OpenCV is a library.") as mock_wiki:
+        with patch("backend.app.services.assistant.search_wikipedia", return_value="According to Wikipedia: OpenCV is a library.") as mock_wiki:
             resp = self.assistant.process_command("tell me about opencv")
             mock_wiki.assert_called_once_with("opencv")
             self.assertIn("OpenCV", resp)
 
-        with patch("friday.assistant.get_weather", return_value="Sunny 20C") as mock_weather:
+        with patch("backend.app.services.assistant.get_weather", return_value="Sunny 20C") as mock_weather:
             resp = self.assistant.process_command("what's the weather like in paris")
             mock_weather.assert_called_once_with("paris", "")
             self.assertIn("paris", resp)

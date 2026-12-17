@@ -3,7 +3,11 @@ services:
     name: friday-api
     runtime: python
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app --workers 1 --threads 4 --bind 0.0.0.0:$PORT
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT --workers 1
     envVars:
-      - key: FLASK_DEBUG
+      - key: FRIDAY_ENV
+        value: "production"
+      - key: FRIDAY_DEBUG
+        value: "false"
+      - key: FRIDAY_ALLOW_GUEST
         value: "false"

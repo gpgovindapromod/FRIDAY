@@ -1,0 +1,16 @@
+{
+  "name": "FRIDAY AI Assistant",
+  "short_name": "FRIDAY",
+  "description": "Multimodal AI voice & task personal assistant powered by Gemini, GPT, and Claude.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c0d1a",
+  "theme_color": "#22d3ee",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

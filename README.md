@@ -1,74 +1,53 @@
-# FRIDAY Voice Assistant
+# F.R.I.D.A.Y. Enterprise AI Assistant (Web + Android)
 
-FRIDAY is a Flask-based AI voice and text personal assistant with a modern web interface and a modular Python backend.
+F.R.I.D.A.Y. is a cross-platform AI personal assistant built with an enterprise FastAPI backend, a multi-model LLM router (Google Gemini, Groq, OpenRouter, Mistral, Cloudflare Workers AI, OpenAI, Anthropic, and local Ollama), a React + Vite PWA Web Cockpit, and a native Android (Kotlin + Jetpack Compose) application.
 
-## Project Structure
+## Architecture
 
 ```text
-minor/
-├── app.py                  # Flask web server & API entry point
-├── requirements.txt        # Python dependencies
-├── friday_data.db          # SQLite database (auto-created at runtime)
-├── friday/                 # Core assistant package
-│   ├── __init__.py
-│   ├── assistant.py        # FRIDAYAssistant command router
-│   ├── features.py         # Search, weather, Wikipedia, math, news
-│   ├── automations.py      # Reminders, dictionary, sentiment, unit conversion
-│   └── enhanced.py         # Notes, tasks, contacts, stocks, crypto, system info
-├── frontend/               # React + Vite + Framer Motion UI
-│   └── src/
-│       ├── App.jsx
-│       ├── index.css
-│       └── components/VoiceOrb.jsx
-└── tests/                  # Unit tests
-    └── test_assistant.py
+FRIDAY/
+├── backend/
+│   ├── main.py                      # Hardened FastAPI entrypoint (security headers, CORS, audit logs)
+│   └── app/
+│       ├── core/                    # Config (fail-closed prod secrets), JWT/PBKDF2/SSRF security, JSON logging
+│       ├── api/                     # Auth dependencies, sliding-window rate limiters, REST/SSE/WS routes
+│       ├── ai/                      # Multi-model router, provider adapters, media AI, prompt-hardened orchestrator
+│       ├── services/                # SQLite + semantic vector memory, info retrieval, utilities, offline fallback
+│       └── tools/                   # JSON-Schema tool registry with URL/phone/package validation & confirmation gates
+├── frontend/                        # React 19 + Vite PWA Web Cockpit (voice orb, SSE streaming, vision, Vault)
+├── android/                         # Native Kotlin + Jetpack Compose Android App + VoiceInteractionService
+├── tests/                           # Security, unit, and orchestration tests
+├── Procfile / render.yaml           # Production ASGI deployment configuration
+└── requirements.txt                 # Python dependencies
 ```
 
-## Setup & Installation
+## Setup & Running
 
-1. **Create and activate a virtual environment** (recommended):
-   ```bash
-   python -m venv venv
-   # Windows:
-   venv\Scripts\activate
-   # macOS/Linux:
-   source venv/bin/activate
-   ```
-
-2. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Configure environment variables** (optional):
-   - `OPENWEATHER_API_KEY`: Your OpenWeatherMap API key for weather queries.
-   - `FLASK_DEBUG`: Set to `true` to enable Flask debug mode (default: `false`).
-   - `PORT`: Server port (default: `5000`).
-
-## Running the Application (Isolated Frontend & Backend)
-
-1. **Start the Flask API Backend** (port `5000`):
-   ```bash
-   python app.py
-   ```
-   API Base URL: `http://localhost:5000/api`
-
-2. **Start the React Frontend** (port `5173`):
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
-   Open [http://localhost:5173](http://localhost:5173).  
-   *(Optional: set `VITE_API_URL` in `frontend/.env` to point to a different backend URL; defaults to `http://localhost:5000`.)*
-
-## API Endpoints
-
-- `POST /api/process_command` — Process a JSON command `{"command": "..."}`
-- `GET /api/health` — Health check and module availability status
-
-## Running Tests
+### 1. Backend (`backend.main:app`)
 
 ```bash
-python -m unittest discover -s tests
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+# Production requires: FRIDAY_ENV=production and a strong >=32-char FRIDAY_JWT_SECRET
+uvicorn backend.main:app --host 0.0.0.0 --port 8080 --reload
+```
+
+### 2. Web Frontend (`frontend/`)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+### 3. Native Android (`android/`)
+
+Open `android/` in Android Studio (JDK 17+, Android SDK 35). Remote connections require HTTPS via `network_security_config.xml`; local emulator HTTP (`10.0.2.2:8080`) is scoped to local development hosts only.
+
+## Verification
+
+```bash
+python3 -m unittest discover -s tests -v
 ```

@@ -1,0 +1,1 @@
+"""FRIDAY application core package."""
