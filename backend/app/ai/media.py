@@ -267,7 +267,7 @@ async def stream_speech_friday(
     voice_name: str = "Charon",
     cfg: Settings | None = None,
 ) -> tuple[str, AsyncIterator[bytes]]:
-    raw, mime = await synthesize_speech_bytes(text, voice_name=voice_name, cfg=cfg)
+    raw, mime = await synthesize_speech_bytes(text, voice_name=voice_name, cfg=cfg, realtime=True)
 
     async def _gen() -> AsyncIterator[bytes]:
         yield raw

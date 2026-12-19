@@ -1,14 +1,12 @@
 import { motion } from 'framer-motion';
 import {
-  Activity,
-  Keyboard,
   MessageSquareText,
   Mic,
   MicOff,
   PhoneOff,
-  Radio,
   Send,
   Square,
+  Trash2,
 } from 'lucide-react';
 import VoiceOrb from '../VoiceOrb';
 import MarkdownMessage from '../MarkdownMessage';
@@ -20,18 +18,25 @@ export default function DuplexCallView({
   onToggleVoice,
   onToggleDuplex,
   onInterrupt,
-  duplexMeta,
+  onToggleMute,
+  onClearMessages,
+  canInterrupt,
+  feedEndRef,
+  duplexConnected,
+  duplexMuted,
+  showLiveTranscript,
+  setShowLiveTranscript,
+  activeTool,
+  preferences,
   statusHeadline,
   transcript,
   messages,
-  duplexTextOpen,
-  setDuplexTextOpen,
-  duplexDrawerEndRef,
+  latestTurn,
+  modePill,
   input,
   setInput,
   submitText,
   attachedImage,
-  modeSelector,
 }) {
     return (
       <motion.main

@@ -161,18 +161,25 @@ export default function VoiceWorkspace({
         onToggleVoice={onToggleVoice}
         onToggleDuplex={onToggleDuplex}
         onInterrupt={onInterrupt}
-        duplexMeta={duplexMeta}
+        onToggleMute={onToggleMute}
+        onClearMessages={onClearMessages}
+        canInterrupt={canInterrupt}
+        feedEndRef={feedEndRef}
+        duplexConnected={duplexConnected}
+        duplexMuted={duplexMuted}
+        showLiveTranscript={showLiveTranscript}
+        setShowLiveTranscript={setShowLiveTranscript}
+        activeTool={activeTool}
+        preferences={preferences}
         statusHeadline={statusHeadline}
         transcript={transcript}
         messages={messages}
-        duplexTextOpen={duplexTextOpen}
-        setDuplexTextOpen={setDuplexTextOpen}
-        duplexDrawerEndRef={duplexDrawerEndRef}
+        latestTurn={latestTurn}
+        modePill={modePill}
         input={input}
         setInput={setInput}
         submitText={submitText}
         attachedImage={attachedImage}
-        modeSelector={modeSelector}
       />
     );
   }
