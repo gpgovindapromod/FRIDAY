@@ -1,3 +1,4 @@
+import re
 """Hybrid AI orchestrator combining multi-model LLM reasoning, tool calling, and memory."""
 
 from dataclasses import dataclass, field
@@ -91,6 +92,23 @@ class FRIDAYOrchestrator:
             self.memory.add_reminder(user_id, action.get("task", "Reminder"), trigger_at)
         return reply, action
 
+    @staticmethod
+    def _is_deterministic_local(cmd: str) -> bool:
+        q = cmd.lower().strip()
+        if not q:
+            return False
+        if re.search(r"\b(what time|current time|time now|the time|time is it)\b", q) and not re.search(r"\b(remind|reminder|weather)\b", q):
+            return True
+        if re.search(r"\b(today'?s date|current date|the date|what day)\b", q):
+            return True
+        if re.fullmatch(r"(help|commands|what can you do\??)", q):
+            return True
+        if re.fullmatch(r"(tell me a joke|joke|say a joke)", q):
+            return True
+        if re.match(r"^(?:calculate|compute|solve)\s+[0-9+\-*/().xX\s]+$", q):
+            return True
+        return False
+
     def _build_context_messages(self, req: AssistantRequest, conv_id: str) -> list[LLMMessage]:
         memories = self.memory.recall(req.user_id, req.command, limit=5) if req.command else []
         prefs = self.memory.get_preferences(req.user_id)
@@ -137,7 +155,7 @@ class FRIDAYOrchestrator:
         msgs = self._build_context_messages(req, conv_id)
         self.memory.add_message(req.user_id, conv_id, "user", cmd or "[Image attachment]")
 
-        if not self.router.has_any_provider() or (req.model or "").lower() == "offline":
+        if not self.router.has_any_provider() or (req.model or "").lower() == "offline" or (not req.images and self._is_deterministic_local(cmd)):
             raw_res = self.fallback.process_command(cmd, timezone=req.timezone, coords=req.coords)
             if isinstance(raw_res, str):
                 reply, action = raw_res, None

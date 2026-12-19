@@ -1,6 +1,7 @@
 """Tiered multi-model LLM router with automatic failover."""
 
 from dataclasses import dataclass
+import time
 from typing import AsyncIterator
 
 from backend.app.ai.base import (
@@ -33,6 +34,7 @@ class ModelRouter:
 
     def __init__(self, cfg: Settings | None = None):
         self.cfg = cfg or default_settings
+        self._cooldowns: dict[str, float] = {}
         cf_base = (
             f"https://api.cloudflare.com/client/v4/accounts/{self.cfg.cloudflare_account_id}/ai/v1"
             if self.cfg.cloudflare_account_id
@@ -173,17 +175,28 @@ class ModelRouter:
             ("anthropic", default_map["anthropic"]),
             ("ollama", default_map["ollama"]),
         ]
-        seen = set(ordered)
-        for pair in fallbacks:
+        seen: set[tuple[str, str]] = set()
+        deduped: list[tuple[str, str]] = []
+        for pair in ordered + fallbacks:
             if pair not in seen:
-                ordered.append(pair)
+                deduped.append(pair)
                 seen.add(pair)
 
-        return [
+        now = time.monotonic()
+        configured = [
             (p, m)
-            for (p, m) in ordered
+            for (p, m) in deduped
             if p in self.providers and self.providers[p].is_configured()
         ]
+        active = [(p, m) for (p, m) in configured if self._cooldowns.get(p, 0.0) <= now]
+        return active or configured
+
+    def _record_failure(self, provider: str, exc: Exception) -> None:
+        msg = str(exc)
+        if "HTTP 429" in msg:
+            self._cooldowns[provider] = time.monotonic() + 30.0
+        elif any(code in msg for code in ("HTTP 404", "HTTP 401", "HTTP 403")):
+            self._cooldowns[provider] = time.monotonic() + 60.0
 
     async def complete(
         self,
@@ -209,6 +222,7 @@ class ModelRouter:
                     max_tokens=max_tokens,
                 )
             except Exception as exc:
+                self._record_failure(prov_name, exc)
                 logger.warning(f"LLM complete failed on {prov_name}:{model_name}: {exc}")
                 errors.append(f"{prov_name}:{model_name}")
 
@@ -242,6 +256,7 @@ class ModelRouter:
                     yield chunk
                 return
             except Exception as exc:
+                self._record_failure(prov_name, exc)
                 logger.warning(f"LLM stream failed on {prov_name}:{model_name}: {exc}")
                 errors.append(f"{prov_name}:{model_name}")
                 if emitted:

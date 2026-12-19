@@ -511,7 +511,23 @@ export default function VoiceWorkspace({
                   </div>
                 </div>
               ))}
-              <div ref={feedEndRef} />
+              {orbState === 'processing' && (
+            <div
+              style={{
+                alignSelf: 'flex-start',
+                padding: '10px 14px',
+                borderRadius: '14px',
+                background: 'rgba(10, 15, 26, 0.78)',
+                border: '1px solid var(--border-active)',
+                color: 'var(--cyan)',
+                fontSize: '0.82rem',
+              }}
+              className="mono"
+            >
+              FRIDAY is thinking...
+            </div>
+          )}
+          <div ref={feedEndRef} />
             </div>
           </aside>
         )}
@@ -790,6 +806,22 @@ export default function VoiceWorkspace({
                 </motion.div>
               ))}
             </AnimatePresence>
+          )}
+          {orbState === 'processing' && (
+            <div
+              style={{
+                alignSelf: 'flex-start',
+                padding: '10px 14px',
+                borderRadius: '14px',
+                background: 'rgba(10, 15, 26, 0.78)',
+                border: '1px solid var(--border-active)',
+                color: 'var(--cyan)',
+                fontSize: '0.82rem',
+              }}
+              className="mono"
+            >
+              FRIDAY is thinking...
+            </div>
           )}
           <div ref={feedEndRef} />
         </div>

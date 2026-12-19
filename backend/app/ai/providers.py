@@ -74,7 +74,10 @@ class GeminiProvider(BaseLLMProvider):
                     "inlineData": {"mimeType": img.mime_type, "data": img.data_base64}
                 })
             for tc in msg.tool_calls:
-                parts.append({"functionCall": {"name": tc.name, "args": tc.arguments}})
+                part_obj: dict[str, Any] = {"functionCall": {"name": tc.name, "args": tc.arguments}}
+                if tc.thought_signature:
+                    part_obj["thoughtSignature"] = tc.thought_signature
+                parts.append(part_obj)
             if parts:
                 contents.append({"role": role, "parts": parts})
 
@@ -106,10 +109,12 @@ class GeminiProvider(BaseLLMProvider):
                 text_chunks.append(part["text"])
             elif "functionCall" in part:
                 fc = part["functionCall"]
+                sig = part.get("thoughtSignature") or part.get("thought_signature")
                 tool_calls.append(ToolCall(
                     id=f"gem_{uuid.uuid4().hex[:10]}",
                     name=fc.get("name", ""),
                     arguments=fc.get("args") or {},
+                    thought_signature=sig,
                 ))
         return "".join(text_chunks), tool_calls
 
@@ -129,7 +134,12 @@ class GeminiProvider(BaseLLMProvider):
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             res = await client.post(url, headers={"x-goog-api-key": self.api_key}, json=payload)
             if res.status_code >= 400:
-                raise LLMProviderError(f"Gemini HTTP {res.status_code}")
+                detail = ""
+                try:
+                    detail = (res.json().get("error") or {}).get("message", "")[:160]
+                except Exception:
+                    detail = res.text[:160]
+                raise LLMProviderError(f"Gemini HTTP {res.status_code}: {detail}".strip())
             data = res.json()
 
         text, tool_calls = self._parse_candidate_parts(data)
@@ -169,7 +179,13 @@ class GeminiProvider(BaseLLMProvider):
                 json=payload,
             ) as res:
                 if res.status_code >= 400:
-                    raise LLMProviderError(f"Gemini stream HTTP {res.status_code}")
+                    body = await res.aread()
+                    detail = ""
+                    try:
+                        detail = (json.loads(body).get("error") or {}).get("message", "")[:160]
+                    except Exception:
+                        detail = body.decode("utf-8", errors="ignore")[:160]
+                    raise LLMProviderError(f"Gemini stream HTTP {res.status_code}: {detail}".strip())
                 async for line in res.aiter_lines():
                     if not line.startswith("data:"):
                         continue

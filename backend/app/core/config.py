@@ -96,7 +96,7 @@ class Settings:
     ollama_enabled: bool = os.environ.get("OLLAMA_ENABLED", "false").lower() == "true"
 
     # Model IDs
-    gemini_fast_model: str = os.environ.get("GEMINI_FAST_MODEL", "gemini-3.5-flash-lite")
+    gemini_fast_model: str = os.environ.get("GEMINI_FAST_MODEL", "gemini-3.1-flash-lite-preview")
     gemini_reasoning_model: str = os.environ.get("GEMINI_REASONING_MODEL", "gemini-3-flash-preview")
     gemini_live_model: str = os.environ.get("GEMINI_LIVE_MODEL", "gemini-2.0-flash-live-001")
     gemini_tts_model: str = os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
