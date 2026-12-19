@@ -4,6 +4,7 @@ services:
     runtime: python
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
     envVars:
       - key: FRIDAY_ENV
         value: "production"
@@ -11,3 +12,5 @@ services:
         value: "false"
       - key: FRIDAY_ALLOW_GUEST
         value: "false"
+      - key: GEMINI_FAST_MODEL
+        value: "gemini-3.1-flash-lite-preview"

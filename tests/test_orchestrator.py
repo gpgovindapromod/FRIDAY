@@ -374,13 +374,13 @@ class TestFullDuplexWebSocket(unittest.TestCase):
 
         wav_b64 = base64.b64encode(b"RIFF_WAV_DATA").decode("ascii")
         with (
-            patch("backend.app.api.routes.orchestrator.stream_events", side_effect=fake_stream_events),
+            patch("backend.app.api.routes.ws.orchestrator.stream_events", side_effect=fake_stream_events),
             patch(
-                "backend.app.api.routes.synthesize_speech_friday",
+                "backend.app.api.routes.ws.synthesize_speech_friday",
                 new=AsyncMock(return_value=(base64.b64encode(b"RIFF_TTS").decode("ascii"), "audio/wav")),
             ),
             patch(
-                "backend.app.api.routes.transcribe_audio_bytes",
+                "backend.app.api.routes.ws.transcribe_audio_bytes",
                 new=AsyncMock(return_value="What is the time?"),
             ),
             client.websocket_connect("/ws/assistant") as ws,
@@ -428,10 +428,10 @@ class TestFullDuplexWebSocket(unittest.TestCase):
         # 3. Blank/silence audio_turn should short-circuit without LLM call
         with (
             patch(
-                "backend.app.api.routes.transcribe_audio_bytes",
+                "backend.app.api.routes.ws.transcribe_audio_bytes",
                 new=AsyncMock(return_value="[BLANK_AUDIO]"),
             ),
-            patch("backend.app.api.routes.orchestrator.stream_events", side_effect=AssertionError("Should not run LLM")),
+            patch("backend.app.api.routes.ws.orchestrator.stream_events", side_effect=AssertionError("Should not run LLM")),
             client.websocket_connect("/ws/assistant") as ws,
         ):
             ws.receive_json()  # ready
@@ -447,7 +447,7 @@ class TestFullDuplexWebSocket(unittest.TestCase):
 
         # 4. Barge-in cancels active slow turn immediately
         with (
-            patch("backend.app.api.routes.orchestrator.stream_events", side_effect=slow_stream_events),
+            patch("backend.app.api.routes.ws.orchestrator.stream_events", side_effect=slow_stream_events),
             client.websocket_connect("/ws/assistant") as ws,
         ):
             ws.receive_json()  # ready

@@ -101,6 +101,18 @@ class TestRouterRegression(unittest.TestCase):
         self.assertEqual(model_parts[0]["thoughtSignature"], "sig_abc123")
         self.assertEqual(model_parts[0]["functionCall"]["name"], "get_weather")
 
+    def test_audio_stream_endpoint_does_not_raise_name_error(self):
+        from unittest.mock import patch
+        from fastapi.testclient import TestClient
+        from backend.main import app
+
+        async def fake_stream_speech(*args, **kwargs):
+            yield b"RIFF_CHUNK"
+
+        with patch("backend.app.api.routes.audio.stream_speech_friday", side_effect=fake_stream_speech):
+            res = TestClient(app).post("/api/audio/stream", json={"text": "Hello Sir"})
+        self.assertIn(res.status_code, (200, 503))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -298,11 +298,11 @@ export default function WorkspaceDrawer({
                       {(personaModes?.length
                         ? personaModes
                         : [
-                            { id: 'friday_classic', label: 'F.R.I.D.A.Y. Classic', description: 'Poised British chief-of-staff with dry wit.' },
-                            { id: 'tactical_brief', label: 'Tactical Brief', description: 'Ultra-concise high-signal telemetry.' },
-                            { id: 'deep_architect', label: 'Deep Architect', description: 'Rigorous systems & engineering depth.' },
-                            { id: 'witty_banter', label: 'Workshop Wit', description: 'Sharper Stark-workshop deadpan banter.' },
-                          ]
+                          { id: 'friday_classic', label: 'F.R.I.D.A.Y. Classic', description: 'Poised British chief-of-staff with dry wit.' },
+                          { id: 'tactical_brief', label: 'Tactical Brief', description: 'Ultra-concise high-signal telemetry.' },
+                          { id: 'deep_architect', label: 'Deep Architect', description: 'Rigorous systems & engineering depth.' },
+                          { id: 'witty_banter', label: 'Workshop Wit', description: 'Sharper Stark-workshop deadpan banter.' },
+                        ]
                       ).map((m) => (
                         <button
                           key={m.id}
@@ -363,12 +363,12 @@ export default function WorkspaceDrawer({
                       {(voiceProfiles?.length
                         ? voiceProfiles
                         : [
-                            { id: 'Charon', description: 'F.R.I.D.A.Y. Classic (British)' },
-                            { id: 'Orus', description: 'Executive Firm' },
-                            { id: 'Iapetus', description: 'Calm Analytical' },
-                            { id: 'Fenrir', description: 'Deep Resonant' },
-                            { id: 'Ryan', description: 'British Fast' },
-                          ]
+                          { id: 'Charon', description: 'F.R.I.D.A.Y. Classic (British)' },
+                          { id: 'Orus', description: 'Executive Firm' },
+                          { id: 'Iapetus', description: 'Calm Analytical' },
+                          { id: 'Fenrir', description: 'Deep Resonant' },
+                          { id: 'Ryan', description: 'British Fast' },
+                        ]
                       ).map((v) => (
                         <option key={v.id} value={v.id} style={{ background: '#111324' }}>
                           {v.id} — {v.description}
