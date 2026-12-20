@@ -11,7 +11,7 @@ import { DuplexSessionClient } from './utils/duplexClient';
 
 const VoiceWorkspace = lazy(() => import('./components/VoiceWorkspace'));
 
-const API_BASE = import.meta.env.VITE_API_URL || '';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 const HISTORY_CARDS = [
   { label: 'WEATHER', cmd: 'What is the weather?' },
