@@ -1319,6 +1319,7 @@ export default function App() {
                 {voiceOutput ? <Volume2 size={18} /> : <VolumeX size={18} />}
               </button>
               <button
+                className="fr-mobile-hide"
                 onClick={() => setView('landing')}
                 style={{
                   padding: '6px 12px', borderRadius: 8, background: 'rgba(255,255,255,0.06)',
