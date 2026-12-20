@@ -769,6 +769,7 @@ export default function App() {
         const decoder = new TextDecoder();
         let buffer = '';
         let streamedText = '';
+        let spokenPrefixLen = 0;
         let finalEvent = null;
 
         while (true) {
@@ -786,6 +787,13 @@ export default function App() {
               if (ev.type === 'token' && ev.text) {
                 streamedText += ev.text;
                 setMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, reply: streamedText } : m)));
+                if (spokenPrefixLen === 0) {
+                  const m = streamedText.match(/^(.{20,}?[.!?])(?:\s|$)/);
+                  if (m) {
+                    spokenPrefixLen = m[1].length;
+                    speak(m[1]);
+                  }
+                }
               } else if (ev.type === 'tool_call') {
                 setActiveTool(ev.name || 'tool');
               } else if (ev.type === 'tool_result') {
@@ -821,7 +829,8 @@ export default function App() {
         );
         setActiveResult({ title: cmd, category: categoryLabel, response: finalReply });
         setActiveTool('');
-        speak(finalReply);
+        const remainingToSpeak = spokenPrefixLen > 0 ? finalReply.slice(spokenPrefixLen).trim() : finalReply;
+        if (remainingToSpeak) speak(remainingToSpeak);
         return;
       }
 
@@ -1211,144 +1220,144 @@ export default function App() {
             overflowY: 'auto',
           }}
         >
-            <div className="mono" style={{ fontSize: '0.75rem', color: 'var(--cyan)', letterSpacing: '0.16em' }}>
-              F.R.I.D.A.Y. // NAVIGATION
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-              {[
-                { num: '01', label: 'Home', action: () => setView('landing') },
-                {
-                  num: '02',
-                  label: 'Capabilities',
-                  action: () => {
-                    setView('landing');
-                    setTimeout(() => document.getElementById('capabilities')?.scrollIntoView({ behavior: 'smooth' }), 80);
-                  },
-                },
-                { num: '03', label: 'Vault', action: () => setDrawerOpen(true) },
-              { num: '04', label: 'Voice Cockpit', action: () => launchWithPrompt('') },
-                {
-                  num: '05',
-                label: 'Theme: ' + (themeMode === 'autumn' ? 'Autumn' : 'Moody'),
-                  action: () => setThemeMode((m) => (m === 'moody' ? 'autumn' : 'moody')),
-                },
-              ].map((item, idx) => (
-                <motion.button
-                  key={item.num}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.08 + idx * 0.05 }}
-                  whileHover={{ x: 8, color: 'var(--cyan)' }}
-                  onClick={() => {
-                    item.action();
-                    setMobileMenuOpen(false);
-                  }}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    textAlign: 'left',
-                    fontFamily: 'var(--heading)',
-                    fontSize: 'clamp(1.8rem, 6vw, 2.6rem)',
-                    fontWeight: 700,
-                    color: '#dce6ed',
-                    cursor: 'pointer',
-                    textTransform: 'uppercase',
-                    display: 'flex',
-                    alignItems: 'baseline',
-                    gap: '14px',
-                  }}
-                >
-                  <span className="mono" style={{ fontSize: '0.85rem', color: 'var(--cyan)' }}>{item.num}</span>
-                  <span>{item.label}</span>
-                </motion.button>
-              ))}
-            </div>
-            <div className="mono" style={{ display: 'flex', gap: '20px', fontSize: '0.82rem' }}>
-              <a href="https://github.com/gpgovindapromod/FRIDAY" target="_blank" rel="noreferrer" style={{ color: '#94a3b8', textDecoration: 'none' }}>GitHub</a>
-              <a href="https://friday-eight-sigma.vercel.app/" target="_blank" rel="noreferrer" style={{ color: 'var(--cyan)', textDecoration: 'none' }}>Live Demo</a>
-            </div>
+          <div className="mono" style={{ fontSize: '0.75rem', color: 'var(--cyan)', letterSpacing: '0.16em' }}>
+            F.R.I.D.A.Y. // NAVIGATION
           </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            {[
+              { num: '01', label: 'Home', action: () => setView('landing') },
+              {
+                num: '02',
+                label: 'Capabilities',
+                action: () => {
+                  setView('landing');
+                  setTimeout(() => document.getElementById('capabilities')?.scrollIntoView({ behavior: 'smooth' }), 80);
+                },
+              },
+              { num: '03', label: 'Vault', action: () => setDrawerOpen(true) },
+              { num: '04', label: 'Voice Cockpit', action: () => launchWithPrompt('') },
+              {
+                num: '05',
+                label: 'Theme: ' + (themeMode === 'autumn' ? 'Autumn' : 'Moody'),
+                action: () => setThemeMode((m) => (m === 'moody' ? 'autumn' : 'moody')),
+              },
+            ].map((item, idx) => (
+              <motion.button
+                key={item.num}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.08 + idx * 0.05 }}
+                whileHover={{ x: 8, color: 'var(--cyan)' }}
+                onClick={() => {
+                  item.action();
+                  setMobileMenuOpen(false);
+                }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  textAlign: 'left',
+                  fontFamily: 'var(--heading)',
+                  fontSize: 'clamp(1.8rem, 6vw, 2.6rem)',
+                  fontWeight: 700,
+                  color: '#dce6ed',
+                  cursor: 'pointer',
+                  textTransform: 'uppercase',
+                  display: 'flex',
+                  alignItems: 'baseline',
+                  gap: '14px',
+                }}
+              >
+                <span className="mono" style={{ fontSize: '0.85rem', color: 'var(--cyan)' }}>{item.num}</span>
+                <span>{item.label}</span>
+              </motion.button>
+            ))}
+          </div>
+          <div className="mono" style={{ display: 'flex', gap: '20px', fontSize: '0.82rem' }}>
+            <a href="https://github.com/gpgovindapromod/FRIDAY" target="_blank" rel="noreferrer" style={{ color: '#94a3b8', textDecoration: 'none' }}>GitHub</a>
+            <a href="https://friday-eight-sigma.vercel.app/" target="_blank" rel="noreferrer" style={{ color: 'var(--cyan)', textDecoration: 'none' }}>Live Demo</a>
+          </div>
+        </div>
       )}
 
-{/* Top Header */}
+      {/* Top Header */}
       <header className="fr-header">
-  <div className="fr-brand">
-    <div className="fr-logo" onClick={() => setView('landing')}>
-      <span style={{ color: 'var(--cyan)' }}>F.R.I.D.A.Y.</span>{' '}
-      <small style={{ color: '#f8fafc', fontSize: '0.85rem', fontWeight: 400 }}>v2</small>
-    </div>
-    <span className="fr-divider" style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.12)' }} />
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', color: '#cbd5e1' }}>
-      <span style={{
-        width: 8, height: 8, borderRadius: '50%',
-        background: backendOnline ? '#4ade80' : '#f87171',
-        boxShadow: backendOnline ? '0 0 8px #4ade80' : 'none',
-      }} />
-      <span className="fr-status-text">{aiEnabled ? 'Multi-Model AI' : 'FRIDAY Core'}</span>
-    </div>
-  </div>
+        <div className="fr-brand">
+          <div className="fr-logo" onClick={() => setView('landing')}>
+            <span style={{ color: 'var(--cyan)' }}>F.R.I.D.A.Y.</span>{' '}
+            <small style={{ color: '#f8fafc', fontSize: '0.85rem', fontWeight: 400 }}>v2</small>
+          </div>
+          <span className="fr-divider" style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.12)' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', color: '#cbd5e1' }}>
+            <span style={{
+              width: 8, height: 8, borderRadius: '50%',
+              background: backendOnline ? '#4ade80' : '#f87171',
+              boxShadow: backendOnline ? '0 0 8px #4ade80' : 'none',
+            }} />
+            <span className="fr-status-text">{aiEnabled ? 'Multi-Model AI' : 'FRIDAY Core'}</span>
+          </div>
+        </div>
 
-  <div className="fr-actions" style={{ color: '#94a3b8' }}>
-    <button className="fr-mobile-hide" onClick={() => setDrawerOpen(true)}
-      title="Notes, Tasks & Memory Vault"
-      style={{
-        padding: '6px 12px', borderRadius: 8, background: 'rgba(34,211,238,0.1)',
-        border: '1px solid rgba(34,211,238,0.28)', color: 'var(--cyan)', cursor: 'pointer',
-        display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem',
-      }}
-    >
-      <Layers size={14} /> <span className="fr-vault-label">Vault</span>
-    </button>
+        <div className="fr-actions" style={{ color: '#94a3b8' }}>
+          <button className="fr-mobile-hide" onClick={() => setDrawerOpen(true)}
+            title="Notes, Tasks & Memory Vault"
+            style={{
+              padding: '6px 12px', borderRadius: 8, background: 'rgba(34,211,238,0.1)',
+              border: '1px solid rgba(34,211,238,0.28)', color: 'var(--cyan)', cursor: 'pointer',
+              display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem',
+            }}
+          >
+            <Layers size={14} /> <span className="fr-vault-label">Vault</span>
+          </button>
 
-    {view === 'dashboard' ? (
-      <>
-        <button
-          onClick={() => setVoiceOutput((v) => { if (v) stopSpeaking(); return !v; })}
-          title={voiceOutput ? 'Mute voice' : 'Enable voice'}
-          style={{ background: 'none', border: 'none', color: voiceOutput ? 'var(--cyan)' : '#64748b', cursor: 'pointer' }}
-        >
-          {voiceOutput ? <Volume2 size={18} /> : <VolumeX size={18} />}
-        </button>
-        <button
-          onClick={() => setView('landing')}
-          style={{
-            padding: '6px 12px', borderRadius: 8, background: 'rgba(255,255,255,0.06)',
-            border: '1px solid rgba(255,255,255,0.1)', color: '#f8fafc', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.8rem',
-          }}
-        >
-          <ArrowLeft size={14} /> Home
-        </button>
-      </>
-    ) : (
-      <>
-        <button
-          className="fr-theme-btn mono"
-          onClick={() => setThemeMode((m) => (m === 'moody' ? 'autumn' : 'moody'))}
-          title="Switch theme"
-          style={{
-            padding: '7px 12px', borderRadius: 999, border: '1px solid rgba(220,230,237,0.16)',
-            background: 'rgba(255,255,255,0.04)', color: themeMode === 'autumn' ? '#ee6b24' : '#64e8ff',
-            fontSize: '0.75rem', cursor: 'pointer', textTransform: 'uppercase',
-          }}
-        >
-          {themeMode === 'autumn' ? 'Autumn' : 'Moody'}
-        </button>
-        <button
-          className="fr-cta fr-mobile-hide"
-          onClick={() => launchWithPrompt('')}
-          style={{
-            padding: '8px 14px', borderRadius: 999, border: 'none', background: '#f4f1ea',
-            color: '#0e0e0d', fontWeight: 600, cursor: 'pointer', display: 'flex',
-            alignItems: 'center', gap: 6, fontSize: '0.82rem',
-          }}
-        >
-          Voice Cockpit <ArrowRight size={14} />
-        </button>
-      </>
-    )}
-  </div>
-</header>
+          {view === 'dashboard' ? (
+            <>
+              <button
+                onClick={() => setVoiceOutput((v) => { if (v) stopSpeaking(); return !v; })}
+                title={voiceOutput ? 'Mute voice' : 'Enable voice'}
+                style={{ background: 'none', border: 'none', color: voiceOutput ? 'var(--cyan)' : '#64748b', cursor: 'pointer' }}
+              >
+                {voiceOutput ? <Volume2 size={18} /> : <VolumeX size={18} />}
+              </button>
+              <button
+                onClick={() => setView('landing')}
+                style={{
+                  padding: '6px 12px', borderRadius: 8, background: 'rgba(255,255,255,0.06)',
+                  border: '1px solid rgba(255,255,255,0.1)', color: '#f8fafc', cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.8rem',
+                }}
+              >
+                <ArrowLeft size={14} /> Home
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                className="fr-theme-btn mono"
+                onClick={() => setThemeMode((m) => (m === 'moody' ? 'autumn' : 'moody'))}
+                title="Switch theme"
+                style={{
+                  padding: '7px 12px', borderRadius: 999, border: '1px solid rgba(220,230,237,0.16)',
+                  background: 'rgba(255,255,255,0.04)', color: themeMode === 'autumn' ? '#ee6b24' : '#64e8ff',
+                  fontSize: '0.75rem', cursor: 'pointer', textTransform: 'uppercase',
+                }}
+              >
+                {themeMode === 'autumn' ? 'Autumn' : 'Moody'}
+              </button>
+              <button
+                className="fr-cta fr-mobile-hide"
+                onClick={() => launchWithPrompt('')}
+                style={{
+                  padding: '8px 14px', borderRadius: 999, border: 'none', background: '#f4f1ea',
+                  color: '#0e0e0d', fontWeight: 600, cursor: 'pointer', display: 'flex',
+                  alignItems: 'center', gap: 6, fontSize: '0.82rem',
+                }}
+              >
+                Voice Cockpit <ArrowRight size={14} />
+              </button>
+            </>
+          )}
+        </div>
+      </header>
 
       <AnimatePresence mode="wait">
         {view === 'landing' ? (
