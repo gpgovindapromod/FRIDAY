@@ -341,14 +341,13 @@ export default function App() {
     drainSpeechQueue(sessionId);
   };
 
-  const speak = async (text, overrideVoice = null) => {
+  const speak = async (text, _overrideVoice = null) => {
     stopSpeaking();
     if (!voiceOutput || !text) {
       setOrbState('idle');
       return;
     }
-    const sessionId = ttsSessionRef.current;
-    enqueueSpeechChunk(text, sessionId, overrideVoice);
+    speakBrowserFallback(text);
   };
 
   const applyClientAction = (action, fallbackReply) => {

@@ -424,6 +424,7 @@ export default function VoiceWorkspace({
               placeholder="Ask FRIDAY anything — search, stocks, code, images, tasks..."
               style={{
                 flex: 1,
+                minWidth: 0,
                 background: 'transparent',
                 border: 'none',
                 outline: 'none',
@@ -438,6 +439,7 @@ export default function VoiceWorkspace({
               style={{
                 width: '40px',
                 height: '40px',
+                flexShrink: 0,
                 borderRadius: '12px',
                 border: '1px solid rgba(255,255,255,0.1)',
                 background: orbState === 'listening' ? '#ef4444' : 'rgba(255,255,255,0.06)',
@@ -455,6 +457,7 @@ export default function VoiceWorkspace({
               disabled={!input.trim() && !attachedImage}
               style={{
                 padding: '10px 16px',
+                flexShrink: 0,
                 borderRadius: '12px',
                 border: 'none',
                 background: 'var(--cyan)',
